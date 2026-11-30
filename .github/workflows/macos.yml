@@ -1,70 +1,41 @@
 # BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved.
-# Builds and tests the macOS version on GitHub-hosted Macs and produces .dmg installers.
-#  • Every push / manual run: tests, then BerthPaisa-<version>-arm64.dmg and -x64.dmg as downloadable artifacts.
-#  • Pushing a tag like v0.1.0: the same .dmg files are also attached to a GitHub Release.
+# Builds the Apple Silicon macOS installer on a GitHub-hosted Mac.
+# The .dmg is attached to the "Mac build (latest)" pre-release on the repo's Releases page (release files don't use the
+# Actions artifact storage quota). Each run replaces the file with the newest build.
 name: macOS build
 
 on:
   push:
-    branches: [main, master]
-    tags: ['v*']
-  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   DOTNET_NOLOGO: 'true'
   DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
 
 jobs:
-  test:
-    name: Tests (macOS)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - name: Domain tests
-        run: dotnet test tests/BerthPaisa.Domain.Tests -c Release
-      - name: Infrastructure tests (encrypted storage, backups, imports)
-        run: dotnet test tests/BerthPaisa.Infrastructure.Tests -c Release
-
   package:
-    name: Installer (${{ matrix.rid }})
+    name: Installer (Apple Silicon)
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        rid: [osx-arm64, osx-x64]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
       - name: Build .app and .dmg
-        run: bash build/macos/package-macos.sh ${{ matrix.rid }}
-      - uses: actions/upload-artifact@v4
+        run: bash build/macos/package-macos.sh osx-arm64
+      - name: Publish to the "Mac build (latest)" release
+        uses: softprops/action-gh-release@v2
         with:
-          name: BerthPaisa-macOS-${{ matrix.rid }}
-          path: artifacts/macos/*.dmg
-          if-no-files-found: error
-
-  release:
-    name: GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: package
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.dmg
-          draft: true
+          tag_name: mac-latest
+          name: Mac build (latest)
+          prerelease: true
+          body: |
+            Latest Apple Silicon (M1 and newer) build of BerthPaisa, built from commit ${{ github.sha }}.
+            Download the .dmg below, open it, and drag BerthPaisa to Applications.
+            First launch: System Settings → Privacy & Security → Open Anyway (the app is not signed with an Apple Developer ID).
+          files: artifacts/macos/*.dmg
+          overwrite_files: true

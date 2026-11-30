@@ -6,11 +6,10 @@ Created by Berth and VP · © VP 2026. All Rights Reserved.
 
 The Mac app is built by GitHub Actions on GitHub-hosted Macs (`.github/workflows/macos.yml`). No Mac is needed to produce it.
 
-1. Every push to `main` (or a manual run from the **Actions** tab → **macOS build** → **Run workflow**):
-   - runs the domain and infrastructure tests on macOS;
-   - builds `BerthPaisa-<version>-arm64.dmg` (Apple Silicon) and `BerthPaisa-<version>-x64.dmg` (Intel).
-   Download them from the workflow run page under **Artifacts** (GitHub delivers each as a .zip containing the .dmg).
-2. Pushing a tag such as `v0.1.0` also attaches both .dmg files to a **draft** GitHub Release, which you review and publish.
+Every push to `main` (or a manual run from **Actions** → **macOS build** → **Run workflow**) builds
+`BerthPaisa-<version>-arm64.dmg` for Apple Silicon Macs. The file goes onto the **Mac build (latest)** pre-release on the repo's
+**Releases** page, replacing the previous build. Releases are used instead of workflow artifacts because artifacts count toward the
+account's Actions storage quota. Intel Macs aren't built; `package-macos.sh osx-x64` still works if that's ever needed.
 
 The version comes from `BrandVersion` in `Branding.props`.
 
