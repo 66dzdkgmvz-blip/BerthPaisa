@@ -1,0 +1,196 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Data"
+             xmlns:t="using:BerthPaisa.App.ViewModels.Transactions"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Data.SpreadsheetsView"
+             x:DataType="vm:SpreadsheetsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1180">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Spreadsheet Center" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="segments" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Classes="segment" GroupName="ss-tab" Content="Import" Command="{Binding ShowTabCommand}" CommandParameter="import"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=import, Mode=OneWay}" />
+            <RadioButton Classes="segment" GroupName="ss-tab" Content="Import history" Command="{Binding ShowTabCommand}" CommandParameter="history"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=history, Mode=OneWay}" />
+            <RadioButton Classes="segment" GroupName="ss-tab" Content="Export" Command="{Binding ShowTabCommand}" CommandParameter="export"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=export, Mode=OneWay}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- ===================== Import ===================== -->
+      <StackPanel Spacing="16" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=import}">
+        <!-- Step 1: file -->
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="headline" Text="1. Choose the file and account" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left"
+                       Text="Choose a credit card statement PDF (Chase, American Express, U.S. Bank, Wells Fargo, Cardless), or a CSV or Excel (.xlsx) export from your bank. A statement is imported only if its transactions add up exactly to the statement's own totals. Nothing is added until you review the preview and confirm. Formulas and macros are never run." />
+            <WrapPanel ItemSpacing="10" LineSpacing="8">
+              <StackPanel><TextBlock Classes="label" Text="Import into" />
+                <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" Width="300">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <CheckBox Content="First row has column names" IsChecked="{Binding HasHeader}" VerticalAlignment="Bottom" />
+              <Button Classes="accent" Content="Choose file…" Command="{Binding ChooseFileCommand}" VerticalAlignment="Bottom" />
+              <StackPanel IsVisible="{Binding Sheets.Count, Converter={x:Static c:Fmt.CountNotZero}}"><TextBlock Classes="label" Text="Sheet" />
+                <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding Sheet}" Width="180" />
+              </StackPanel>
+              <Button Content="Reload" Command="{Binding LoadFileCommand}" VerticalAlignment="Bottom" IsVisible="{Binding FileName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </WrapPanel>
+            <TextBlock Classes="secondary" IsVisible="{Binding FileName, Converter={x:Static ObjectConverters.IsNotNull}}"><Run Text="{Binding FileName}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding FileStatus}" /></TextBlock>
+            <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <!-- Step 2: mapping -->
+        <Border Classes="card" IsVisible="{Binding Step, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=map}">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="headline" Text="2. Match the columns" />
+            <Border Classes="banner">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="caption" Text="{Binding SampleHeader}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <ItemsControl ItemsSource="{Binding Sample}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Classes="caption" x:CompileBindings="False" Text="{Binding Converter={x:Static c:BpConverters.JoinCells}}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <WrapPanel ItemSpacing="10" LineSpacing="8">
+              <StackPanel><TextBlock Classes="label" Text="Date" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding DateColumn}" Width="180" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="Date format" /><ComboBox ItemsSource="{Binding DateFormats}" SelectedItem="{Binding DateFormat}" Width="150" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="Amounts" />
+                <ComboBox ItemsSource="{Binding AmountModes}" SelectedItem="{Binding AmountMode}" Width="330">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:AmountModeOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding !UsesDebitCredit}"><TextBlock Classes="label" Text="Amount" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding AmountColumn}" Width="180" /></StackPanel>
+              <StackPanel IsVisible="{Binding UsesDebitCredit}"><TextBlock Classes="label" Text="Debit (money out)" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding DebitColumn}" Width="180" /></StackPanel>
+              <StackPanel IsVisible="{Binding UsesDebitCredit}"><TextBlock Classes="label" Text="Credit (money in)" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding CreditColumn}" Width="180" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="Description / payee" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding PayeeColumn}" Width="180" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="Memo (optional)" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding MemoColumn}" Width="180" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="Category (optional)" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding CategoryColumn}" Width="180" /></StackPanel>
+            </WrapPanel>
+            <TextBlock Classes="caption" Text="{Binding DateHint}" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Category names must match your categories (for example “Groceries” or “Dining out › Coffee”); others are imported as uncategorized. Your choices are remembered for this account and file layout." />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Start over" Command="{Binding StartOverCommand}" />
+              <Button Classes="accent" Content="Preview" Command="{Binding PreviewCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Step 3: preview -->
+        <Border Classes="card flush" IsVisible="{Binding Step, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=preview}">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" Margin="18,14,18,8">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="headline" Text="3. Review and import" />
+                <TextBlock Classes="secondary" Text="{Binding PreviewSummary}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <CheckBox Content="Show only rows to check" IsChecked="{Binding ShowProblemsOnly}" />
+                <Button Content="Back" Command="{Binding BackToMappingCommand}" />
+                <Button Classes="accent" Command="{Binding CommitCommand}">
+                  <TextBlock><Run Text="Import " /><Run Text="{Binding SelectedCount}" /><Run Text=" row(s)" /></TextBlock>
+                </Button>
+              </StackPanel>
+            </Grid>
+            <Border Classes="banner positive" Margin="18,0,18,8" IsVisible="{Binding StatementSummary, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock TextWrapping="Wrap" Text="{Binding StatementSummary}" />
+            </Border>
+            <Border Classes="banner warning" Margin="18,0,18,8" IsVisible="{Binding AlreadyImportedWarning, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock TextWrapping="Wrap" Text="{Binding AlreadyImportedWarning}" />
+            </Border>
+            <Grid ColumnDefinitions="40,60,100,*,120,140,*" Margin="18,0,18,6">
+              <TextBlock Grid.Column="1" Classes="overline" Text="ROW" />
+              <TextBlock Grid.Column="2" Classes="overline" Text="DATE" />
+              <TextBlock Grid.Column="3" Classes="overline" Text="DESCRIPTION" />
+              <TextBlock Grid.Column="4" Classes="overline" Text="AMOUNT" TextAlignment="Right" />
+              <TextBlock Grid.Column="5" Classes="overline" Text="STATUS" Margin="12,0,0,0" />
+              <TextBlock Grid.Column="6" Classes="overline" Text="NOTE" />
+            </Grid>
+            <ListBox Classes="rows" ItemsSource="{Binding VisibleRows}" MaxHeight="520">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ImportRowVm">
+                  <Grid ColumnDefinitions="40,60,100,*,120,140,*" Margin="18,3">
+                    <CheckBox IsChecked="{Binding Include}" IsEnabled="{Binding CanInclude}" AutomationProperties.Name="Include this row" />
+                    <TextBlock Grid.Column="1" Classes="tertiary num" VerticalAlignment="Center" Text="{Binding Number}" />
+                    <TextBlock Grid.Column="2" Classes="secondary" VerticalAlignment="Center" Text="{Binding Date}" />
+                    <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{Binding Payee}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="4" Classes="num" Classes.positive="{Binding IsInflow}" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding AmountText}" />
+                    <TextBlock Grid.Column="5" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding Status}" Classes.negative="{Binding IsError}" Classes.warning="{Binding IsWarning}" />
+                    <TextBlock Grid.Column="6" Classes="caption" VerticalAlignment="Center" Text="{Binding Message}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Classes="caption" Margin="18,8,18,14" TextWrapping="Wrap"
+                       Text="“Already imported” rows match an existing transaction exactly (date, amount, description) and are skipped. Possible duplicates are similar to an existing one; tick them if they're real. Error rows can't be imported; fix the file and reload." />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- ===================== History ===================== -->
+      <Border Classes="card flush" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=history}">
+        <StackPanel>
+          <TextBlock Classes="headline" Text="Import history" Margin="18,14,18,8" />
+          <TextBlock Classes="secondary" Margin="18,0,18,14" IsVisible="{Binding History.Count, Converter={x:Static c:Fmt.CountZero}}" Text="No imports yet." />
+          <ItemsControl ItemsSource="{Binding History}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ImportBatchVm">
+                <Grid ColumnDefinitions="*,Auto" Margin="18,8">
+                  <StackPanel Spacing="2">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                    <TextBlock Classes="caption"><Run Text="{Binding When}" /><Run Text=" · " /><Run Text="{Binding Counts}" /></TextBlock>
+                    <TextBlock Classes="caption" Text="{Binding State}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Classes="ghost" Content="View transactions" Command="{Binding $parent[ItemsControl].((vm:SpreadsheetsViewModel)DataContext).ViewBatchCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanUndo}" />
+                    <Button Content="Undo import…" Command="{Binding $parent[ItemsControl].((vm:SpreadsheetsViewModel)DataContext).UndoBatchCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanUndo}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Export ===================== -->
+      <Border Classes="card" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=export}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="headline" Text="Export transactions" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" Text="Exports include only the profile(s) selected in the top bar and the filters below. Exported files are not encrypted. For summaries and the tax worksheet, use Reports." />
+          <WrapPanel ItemSpacing="10" LineSpacing="8">
+            <StackPanel><TextBlock Classes="label" Text="Period" />
+              <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding ExportPeriod}" Width="160">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="t:PeriodOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel><TextBlock Classes="label" Text="Account" />
+              <ComboBox ItemsSource="{Binding ExportAccounts}" SelectedItem="{Binding ExportAccount}" Width="240">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <Button Content="CSV…" Command="{Binding ExportTransactionsCommand}" CommandParameter="csv" VerticalAlignment="Bottom" />
+            <Button Content="Excel…" Command="{Binding ExportTransactionsCommand}" CommandParameter="xlsx" VerticalAlignment="Bottom" />
+            <Button Content="PDF…" Command="{Binding ExportTransactionsCommand}" CommandParameter="pdf" VerticalAlignment="Bottom" />
+          </WrapPanel>
+          <TextBlock Classes="caption" Text="{Binding ExportStatus}" IsVisible="{Binding ExportStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

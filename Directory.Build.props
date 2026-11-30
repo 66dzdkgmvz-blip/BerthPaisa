@@ -1,0 +1,19 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)Branding.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <Product>$(BrandAppName)</Product>
+    <Company>$(BrandCopyrightHolder)</Company>
+    <Authors>Berth and VP</Authors>
+    <Copyright>$(BrandCopyrightNotice)</Copyright>
+    <Version>$(BrandVersion)</Version>
+    <WindowsTargetFramework>net10.0-windows10.0.19041.0</WindowsTargetFramework>
+  </PropertyGroup>
+</Project>

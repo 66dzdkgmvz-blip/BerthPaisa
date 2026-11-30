@@ -1,0 +1,27 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Shell"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Shell.CommandPaletteView"
+             x:DataType="vm:CommandPaletteViewModel">
+  <StackPanel Spacing="10">
+    <TextBox x:Name="QueryBox" Text="{Binding Query}" PlaceholderText="Type a page, an action, an account, a payee, a document…" MinHeight="36"
+             AutomationProperties.Name="Search pages, actions and records" />
+    <ListBox x:Name="ResultsList" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}" MaxHeight="420" Classes="rows">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:PaletteItem">
+          <Grid ColumnDefinitions="28,*,Auto" Margin="6,4">
+            <c:BpIcon Data="{Binding Icon, Converter={x:Static c:ResourceLookupConverter.Instance}}" Size="16" Foreground="{DynamicResource Bp.Accent}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="caption" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Classes="overline" Text="{Binding Group}" VerticalAlignment="Center" Margin="10,0,0,0" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Classes="caption" Text="↑ ↓ to choose · Enter to open · Esc to close. Searches only this workspace on this computer." />
+  </StackPanel>
+</UserControl>

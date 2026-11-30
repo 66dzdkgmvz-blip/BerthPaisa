@@ -1,0 +1,145 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Goals"
+             xmlns:g="using:BerthPaisa.Domain.Goals"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Goals.GoalsView"
+             x:DataType="vm:GoalsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1100">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Goals &amp; Planning" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="accent" Command="{Binding NewCommand}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Plus}" Size="14" /><TextBlock Text="New goal" /></StackPanel>
+        </Button>
+      </Grid>
+
+      <!-- Surplus -->
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,24,*">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="overline" Text="AVAILABLE FOR GOALS EACH MONTH" />
+            <TextBlock Classes="figure" Text="{Binding Surplus, Converter={x:Static c:Fmt.MoneyConverter}}" Classes.negative="{Binding Surplus, Converter={x:Static c:Fmt.IsNegative}}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Essentials and minimum debt payments are protected first. Goals then share what's left in priority order." />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding AveragesNote}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+              <TextBox Classes="num" Text="{Binding SurplusOverrideText}" Width="130" PlaceholderText="Use averages" />
+              <Button Content="Set monthly amount" Command="{Binding SaveOverrideCommand}" />
+            </StackPanel>
+          </StackPanel>
+          <ItemsControl Grid.Column="2" ItemsSource="{Binding SurplusLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="g:SurplusLine">
+                <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,0,0,1" Padding="0,6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Label}" />
+                      <TextBlock Classes="caption" Text="{Binding Explanation}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Classes="num" VerticalAlignment="Center" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneySignedConverter}}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding IsEmpty}" Padding="32">
+        <StackPanel HorizontalAlignment="Center" Spacing="10" MaxWidth="460">
+          <c:BpIcon Data="{StaticResource Icon.Goals}" Size="36" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Center" />
+          <TextBlock Classes="title" HorizontalAlignment="Center" Text="Set your first goal" />
+          <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="Start from a template such as an emergency fund or a home down payment, or build your own with a formula. Nothing moves money; goals are a plan you control." />
+          <Button Classes="accent" Content="New goal" HorizontalAlignment="Center" Command="{Binding NewCommand}" />
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Goals}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:GoalCardVm">
+            <Border Classes="card" Margin="0,0,0,12">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Width="4" CornerRadius="2" Background="{Binding BrushKey, Converter={x:Static c:ResourceLookupConverter.Instance}}" Margin="0,2,12,2" />
+                  <StackPanel Grid.Column="1">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="headline" Text="{Binding Name}" />
+                      <Border Classes="pill positive" IsVisible="{Binding IsComplete}"><TextBlock Text="Reached" /></Border>
+                      <Border Classes="pill warning" IsVisible="{Binding MissesTarget}"><TextBlock Text="Behind target date" /></Border>
+                      <Border Classes="pill" IsVisible="{Binding ShowProfile}"><TextBlock Text="{Binding ProfileName}" /></Border>
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="{Binding KindLabel}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Classes="icon" ToolTip.Tip="Higher priority" AutomationProperties.Name="Move up"
+                            Command="{Binding $parent[ItemsControl].((vm:GoalsViewModel)DataContext).MoveUpCommand}" CommandParameter="{Binding}">
+                      <c:BpIcon Data="{StaticResource Icon.ChevronUp}" Size="15" />
+                    </Button>
+                    <Button Classes="icon" ToolTip.Tip="Lower priority" AutomationProperties.Name="Move down"
+                            Command="{Binding $parent[ItemsControl].((vm:GoalsViewModel)DataContext).MoveDownCommand}" CommandParameter="{Binding}">
+                      <c:BpIcon Data="{StaticResource Icon.ChevronDown}" Size="15" />
+                    </Button>
+                    <Button Classes="ghost" Content="Contribute" Command="{Binding $parent[ItemsControl].((vm:GoalsViewModel)DataContext).ContributeCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="ghost" Content="Edit" Command="{Binding $parent[ItemsControl].((vm:GoalsViewModel)DataContext).EditCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="icon" ToolTip.Tip="More" AutomationProperties.Name="More actions">
+                      <c:BpIcon Data="{StaticResource Icon.More}" Size="16" />
+                      <Button.Flyout>
+                        <MenuFlyout>
+                          <MenuItem Header="Save snapshot" Command="{Binding $parent[ItemsControl].((vm:GoalsViewModel)DataContext).SnapshotCommand}" CommandParameter="{Binding}" />
+                          <MenuItem Header="History…" Command="{Binding $parent[ItemsControl].((vm:GoalsViewModel)DataContext).HistoryCommand}" CommandParameter="{Binding}" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="num">
+                    <Run Text="{Binding Current, Converter={x:Static c:Fmt.MoneyConverter}}" FontWeight="SemiBold" FontSize="16" />
+                    <Run Text=" of " Foreground="{DynamicResource Bp.Text.Secondary}" />
+                    <Run Text="{Binding TargetText}" Foreground="{DynamicResource Bp.Text.Secondary}" />
+                  </TextBlock>
+                  <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Deadline}" VerticalAlignment="Center" />
+                </Grid>
+                <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="8" MinHeight="8" Classes.positive="{Binding IsComplete}" />
+                <Border Classes="banner negative" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+                </Border>
+                <WrapPanel ItemSpacing="18">
+                  <TextBlock Classes="caption" Text="{Binding Projection}" />
+                  <TextBlock Classes="caption" Text="{Binding Allocation}" />
+                  <TextBlock Classes="caption" Text="{Binding Planned}" />
+                  <TextBlock Classes="caption" Text="{Binding Required}" />
+                </WrapPanel>
+                <TextBlock Classes="caption" Text="{Binding CurrentSource}" />
+                <TextBlock Classes="caption" FontFamily="Cascadia Mono, Consolas, monospace" Text="{Binding FormulaText}" IsVisible="{Binding HasFormula}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Notes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2">
+                        <c:BpIcon Data="{StaticResource Icon.Info}" Size="12" Foreground="{DynamicResource Bp.Text.Secondary}" />
+                        <TextBlock Classes="caption" Text="{Binding}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card" IsVisible="{Binding !IsEmpty}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="headline" Text="Projected progress (next 5 years)" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="Each goal's projected balance if the monthly surplus is allocated by priority as shown above. Projections assume the surplus and returns stay constant." />
+          <c:LineChart Series="{Binding Timeline}" Height="220" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <AssemblyMetadata Include="BrandAppName" Value="$(BrandAppName)" />
+    <AssemblyMetadata Include="BrandCreatorLine" Value="$(BrandCreatorLine)" />
+    <AssemblyMetadata Include="BrandCopyrightHolder" Value="$(BrandCopyrightHolder)" />
+    <AssemblyMetadata Include="BrandCopyrightYear" Value="$(BrandCopyrightYear)" />
+    <AssemblyMetadata Include="BrandCopyrightNotice" Value="$(BrandCopyrightNotice)" />
+    <AssemblyMetadata Include="BrandPackageId" Value="$(BrandPackageId)" />
+    <AssemblyMetadata Include="BrandDataFolderName" Value="$(BrandDataFolderName)" />
+    <AssemblyMetadata Include="BrandVersion" Value="$(BrandVersion)" />
+  </ItemGroup>
+</Project>

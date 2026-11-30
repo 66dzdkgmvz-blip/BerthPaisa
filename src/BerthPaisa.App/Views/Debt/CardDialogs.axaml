@@ -1,0 +1,58 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Debt"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Debt.CardTermsDialogView"
+             x:DataType="vm:CardTermsDialog">
+  <ScrollViewer MaxHeight="620">
+    <StackPanel Spacing="12" Margin="0,0,8,0">
+      <Grid ColumnDefinitions="*,12,*">
+        <StackPanel><TextBlock Classes="label" Text="Issuer" /><TextBox Text="{Binding Issuer}" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Network" /><TextBox Text="{Binding Network}" PlaceholderText="Visa, Mastercard, Amex…" /></StackPanel>
+      </Grid>
+      <TextBlock Classes="headline" Text="Interest rates (APR %)" />
+      <Grid ColumnDefinitions="*,10,*,10,*">
+        <StackPanel><TextBlock Classes="label" Text="Purchase" /><TextBox Classes="num" Text="{Binding PurchaseApr}" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Cash advance" /><TextBox Classes="num" Text="{Binding CashApr}" /></StackPanel>
+        <StackPanel Grid.Column="4"><TextBlock Classes="label" Text="Penalty" /><TextBox Classes="num" Text="{Binding PenaltyApr}" /></StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,10,*">
+        <StackPanel><TextBlock Classes="label" Text="Intro APR (optional)" /><TextBox Classes="num" Text="{Binding IntroApr}" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Intro APR ends" /><CalendarDatePicker SelectedDate="{Binding IntroEnds}" HorizontalAlignment="Stretch" /></StackPanel>
+      </Grid>
+      <TextBlock Classes="headline" Text="Statement" />
+      <Grid ColumnDefinitions="*,10,*,10,*,10,*">
+        <StackPanel><TextBlock Classes="label" Text="Closing day" /><TextBox Classes="num" Text="{Binding ClosingDay}" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Due day" /><TextBox Classes="num" Text="{Binding DueDay}" /></StackPanel>
+        <StackPanel Grid.Column="4"><TextBlock Classes="label" Text="Statement balance" /><TextBox Classes="num" Text="{Binding StatementBalance}" /></StackPanel>
+        <StackPanel Grid.Column="6"><TextBlock Classes="label" Text="Minimum due" /><TextBox Classes="num" Text="{Binding MinimumDue}" /></StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,10,*,10,*">
+        <StackPanel><TextBlock Classes="label" Text="Statement date" /><CalendarDatePicker SelectedDate="{Binding StatementDate}" HorizontalAlignment="Stretch" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Min. payment floor" /><TextBox Classes="num" Text="{Binding MinFloor}" /></StackPanel>
+        <StackPanel Grid.Column="4"><TextBlock Classes="label" Text="Min. % of balance" /><TextBox Classes="num" Text="{Binding MinPercent}" /></StackPanel>
+      </Grid>
+      <CheckBox Content="Last statement was paid in full (grace period active)" IsChecked="{Binding PaidInFull}" />
+      <TextBlock Classes="headline" Text="Fees &amp; rewards" />
+      <Grid ColumnDefinitions="*,10,*,10,*,10,*">
+        <StackPanel><TextBlock Classes="label" Text="Annual fee" /><TextBox Classes="num" Text="{Binding AnnualFee}" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Rewards" />
+          <ComboBox ItemsSource="{Binding RewardKinds}" SelectedItem="{Binding RewardKind}" HorizontalAlignment="Stretch" /></StackPanel>
+        <StackPanel Grid.Column="4"><TextBlock Classes="label" Text="{Binding RateLabel}" /><TextBox Classes="num" Text="{Binding BaseRate}" /></StackPanel>
+        <StackPanel Grid.Column="6" IsVisible="{Binding IsPoints}"><TextBlock Classes="label" Text="Value per point (¢)" /><TextBox Classes="num" Text="{Binding PointValue}" /></StackPanel>
+      </Grid>
+      <StackPanel>
+        <TextBlock Classes="label" Text="Category bonuses (optional)" />
+        <TextBox Text="{Binding Rules}" PlaceholderText="Dining=3, Groceries=2" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" Text="Points per dollar, or cash-back % for cash-back cards. Point values are your own estimate." />
+      </StackPanel>
+      <StackPanel><TextBlock Classes="label" Text="Notes" /><TextBox Text="{Binding Notes}" AcceptsReturn="True" MinHeight="44" TextWrapping="Wrap" /></StackPanel>
+      <TextBlock Classes="error" Text="{Binding Error}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+        <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

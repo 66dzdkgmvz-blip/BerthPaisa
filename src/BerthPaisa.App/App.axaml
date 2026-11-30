@@ -1,0 +1,18 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BerthPaisa.App.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://BerthPaisa/Theme/Tokens.axaml" />
+        <ResourceInclude Source="avares://BerthPaisa/Theme/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://BerthPaisa/Theme/Controls.axaml" />
+  </Application.Styles>
+</Application>

@@ -1,0 +1,78 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Shell"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="BerthPaisa.App.Views.Shell.ShellView"
+             x:DataType="vm:ShellViewModel">
+  <Grid ColumnDefinitions="Auto,*">
+    <!-- ================= Sidebar ================= -->
+    <Border Background="{DynamicResource Bp.Sidebar}" BorderBrush="{DynamicResource Bp.Border}" BorderThickness="0,0,1,0"
+            Width="{Binding SidebarCollapsed, Converter={x:Static c:ShellConverters.SidebarPixelWidth}}">
+      <DockPanel>
+        <!-- Brand row doubles as the window drag region -->
+        <Grid x:Name="BrandRow" DockPanel.Dock="Top" Height="52" ColumnDefinitions="*,Auto" Margin="14,0,8,0"
+              Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar">
+          <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" IsVisible="{Binding !SidebarCollapsed}">
+            <Image Source="avares://BerthPaisa/Assets/berthpaisa-64.png" Width="22" Height="22" />
+            <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="Collapse or expand the sidebar"
+                  chrome:WindowDecorationProperties.ElementRole="User"
+                  AutomationProperties.Name="Toggle sidebar">
+            <c:BpIcon Data="{StaticResource Icon.Sidebar}" Size="16" />
+          </Button>
+        </Grid>
+
+        <!-- Workspace badge -->
+        <Border DockPanel.Dock="Top" Classes="pill demo" Margin="14,0,14,10" HorizontalAlignment="Left"
+                IsVisible="{Binding IsDemo}" ToolTip.Tip="Fictional data. Separate from your own workspace and never included in its backups or reports.">
+          <TextBlock Text="DEMO WORKSPACE · fictional data" />
+        </Border>
+
+        <!-- Bottom actions -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="8,6,8,12" Spacing="2">
+          <Border Classes="divider" Margin="6,0,6,6" />
+          <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding LockCommand}"
+                  ToolTip.Tip="Lock now (Ctrl+L)" AutomationProperties.Name="Lock workspace" Padding="9,6">
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <c:BpIcon Data="{StaticResource Icon.Lock}" Size="16" />
+              <TextBlock Text="Lock" IsVisible="{Binding !SidebarCollapsed}" />
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="caption" Text="{Binding WorkspaceName}" Margin="10,4,10,0" TextTrimming="CharacterEllipsis"
+                     IsVisible="{Binding !SidebarCollapsed}" />
+        </StackPanel>
+
+        <!-- Navigation -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ListBox Classes="nav" ItemsSource="{Binding NavEntries}" SelectedItem="{Binding SelectedEntry}" Margin="8,0"
+                   AutomationProperties.Name="Main navigation">
+            <ListBox.DataTemplates>
+              <DataTemplate DataType="vm:NavHeader">
+                <TextBlock Classes="overline" Text="{Binding Title}" Margin="2,14,0,4"
+                           IsVisible="{Binding $parent[ListBox].((vm:ShellViewModel)DataContext).SidebarCollapsed, Converter={x:Static c:BpConverters.Not}}" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:NavItem">
+                <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center" ToolTip.Tip="{Binding Title}">
+                  <c:BpIcon Data="{Binding Icon, Converter={x:Static c:ResourceLookupConverter.Instance}}" Size="16" />
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center"
+                             IsVisible="{Binding $parent[ListBox].((vm:ShellViewModel)DataContext).SidebarCollapsed, Converter={x:Static c:BpConverters.Not}}" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.DataTemplates>
+          </ListBox>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- ================= Content ================= -->
+    <Grid Grid.Column="1" RowDefinitions="44,*">
+      <Grid Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" ColumnDefinitions="*,Auto,150">
+        <ContentControl Grid.Column="1" Content="{Binding TopBar}" />
+      </Grid>
+      <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" />
+    </Grid>
+  </Grid>
+</UserControl>

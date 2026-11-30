@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure financial domain: no I/O, no clock, no platform dependencies. -->
+</Project>

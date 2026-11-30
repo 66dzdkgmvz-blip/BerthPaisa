@@ -1,0 +1,29 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Debt"
+             xmlns:t="using:BerthPaisa.App.ViewModels.Transactions"
+             x:Class="BerthPaisa.App.Views.Debt.LoanPaymentDialogView"
+             x:DataType="vm:LoanPaymentDialog">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding Explanation}" />
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Paid from" />
+        <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Date" /><CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" /></StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Total paid" /><TextBox Classes="num" Text="{Binding TotalText}" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Interest portion" /><TextBox Classes="num" Text="{Binding InterestText}" /></StackPanel>
+      <StackPanel Grid.Column="4"><TextBlock Classes="label" Text="Escrow portion" /><TextBox Classes="num" Text="{Binding EscrowText}" /></StackPanel>
+    </Grid>
+    <TextBlock Classes="error" Text="{Binding Error}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Record payment" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

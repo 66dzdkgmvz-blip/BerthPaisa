@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\BerthPaisa.Domain\BerthPaisa.Domain.csproj" />
+    <ProjectReference Include="..\BerthPaisa.Branding\BerthPaisa.Branding.csproj" />
+  </ItemGroup>
+</Project>

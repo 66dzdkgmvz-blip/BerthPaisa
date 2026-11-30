@@ -1,0 +1,61 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Data"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Data.DocumentsView"
+             x:DataType="vm:DocumentsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1180">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Documents" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="accent" Content="Store a document…" Command="{Binding AddCommand}" VerticalAlignment="Center" />
+      </Grid>
+
+      <Border Classes="card" IsVisible="{Binding IsEmpty}" Padding="32">
+        <StackPanel HorizontalAlignment="Center" Spacing="10" MaxWidth="480">
+          <c:BpIcon Data="{StaticResource Icon.Documents}" Size="36" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Center" />
+          <TextBlock Classes="title" HorizontalAlignment="Center" Text="No documents yet" />
+          <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="Keep statements, receipts, warranties and tax forms here, encrypted with the rest of your workspace. PDF, images, text, CSV, Excel and Word files up to 25 MB." />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card flush" IsVisible="{Binding !IsEmpty}">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto,Auto" Margin="18,14,18,8">
+            <TextBlock Classes="secondary" VerticalAlignment="Center" Text="{Binding Summary}" />
+            <TextBox Grid.Column="1" Text="{Binding Search}" PlaceholderText="Search names and notes" Width="240" Margin="0,0,8,0" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Years}" SelectedItem="{Binding YearFilter}" Width="130" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Documents}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DocumentRowVm">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,8">
+                  <c:BpIcon Data="{StaticResource Icon.Documents}" Size="20" Foreground="{DynamicResource Bp.Accent}" Margin="0,2,12,0" VerticalAlignment="Top" />
+                  <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="caption" Text="{Binding Detail}" />
+                    <TextBlock Classes="caption" Text="{Binding LinkedTo}" IsVisible="{Binding LinkedTo, Converter={x:Static c:Fmt.StringNotEmpty}}" />
+                    <TextBlock Classes="secondary" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button Classes="ghost" Content="Open" Command="{Binding $parent[ItemsControl].((vm:DocumentsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="ghost" Content="Save copy…" Command="{Binding $parent[ItemsControl].((vm:DocumentsViewModel)DataContext).SaveCopyCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="ghost" Content="Edit" Command="{Binding $parent[ItemsControl].((vm:DocumentsViewModel)DataContext).EditCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="ghost" Content="Delete" Command="{Binding $parent[ItemsControl].((vm:DocumentsViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="caption" Margin="18,6,18,14" TextWrapping="Wrap"
+                     Text="Documents are encrypted in this workspace and included in backups. “Open” uses a temporary decrypted copy that is deleted when you lock; “Save copy” writes an unencrypted file where you choose." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

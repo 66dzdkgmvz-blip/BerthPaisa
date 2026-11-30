@@ -1,0 +1,28 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Start"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="BerthPaisa.App.Views.Start.HelloSetupView"
+             x:DataType="vm:HelloSetupViewModel">
+  <Grid RowDefinitions="40,*">
+    <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+    <StackPanel Grid.Row="1" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <c:BpIcon Data="{StaticResource Icon.Hello}" Size="40" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Left" />
+      <TextBlock Classes="display" Text="Unlock with Windows Hello?" Margin="0,16,0,8" />
+      <TextBlock Classes="secondary" TextWrapping="Wrap" LineHeight="20"
+                 Text="Use your face, fingerprint or PIN to unlock this workspace on this computer. Windows Hello holds a device-bound key that is required to unwrap your data key. Your password and recovery key keep working everywhere." />
+      <Border Classes="banner" Margin="0,18,0,0">
+        <TextBlock TextWrapping="Wrap" Text="Windows will ask you to verify twice during setup. This confirms your device produces a stable key." />
+      </Border>
+      <Border Classes="banner negative" Margin="0,12,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+      </Border>
+      <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="38" Margin="0,22,0,0"
+              Content="Set up Windows Hello" Command="{Binding EnableCommand}" IsEnabled="{Binding !IsBusy}" />
+      <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="38" Margin="0,10,0,0"
+              Content="Not now" Command="{Binding SkipCommand}" IsEnabled="{Binding !IsBusy}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

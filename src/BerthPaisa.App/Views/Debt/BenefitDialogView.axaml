@@ -1,0 +1,23 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Debt"
+             x:Class="BerthPaisa.App.Views.Debt.BenefitDialogView"
+             x:DataType="vm:BenefitDialog">
+  <StackPanel Spacing="12">
+    <StackPanel><TextBlock Classes="label" Text="Benefit or credit" /><TextBox Text="{Binding Name}" PlaceholderText="e.g. Travel credit, lounge access" /></StackPanel>
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Value to you per year" /><TextBox Classes="num" Text="{Binding Value}" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Used this year" /><TextBox Classes="num" Text="{Binding Used}" /></StackPanel>
+    </Grid>
+    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Use what the benefit is realistically worth to you, not the advertised value. It is treated as an estimate." />
+    <TextBlock Classes="error" Text="{Binding Error}" />
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <Button Classes="danger" Content="Remove" Command="{Binding RemoveCommand}" IsVisible="{Binding CanDelete}" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+        <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</UserControl>

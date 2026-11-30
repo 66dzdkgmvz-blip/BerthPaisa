@@ -1,0 +1,62 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Accounts"
+             x:Class="BerthPaisa.App.Views.Accounts.AccountEditorDialogView"
+             x:DataType="vm:AccountEditorDialog">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="caption">
+      <Run Text="Profile:" /> <Run Text="{Binding ProfileName}" FontWeight="SemiBold" />
+    </TextBlock>
+    <Grid ColumnDefinitions="*,12,180">
+      <StackPanel>
+        <TextBlock Classes="label" Text="Name" />
+        <TextBox Text="{Binding Name}" PlaceholderText="e.g. Everyday Checking" MaxLength="100" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Classes="label" Text="Type" />
+        <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:AccountTypeOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,120">
+      <StackPanel>
+        <TextBlock Classes="label" Text="Institution (optional)" />
+        <TextBox Text="{Binding Institution}" MaxLength="80" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Classes="label" Text="Last 4 digits" />
+        <TextBox Text="{Binding Last4}" MaxLength="4" PlaceholderText="1234" />
+      </StackPanel>
+    </Grid>
+    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Only the last four digits are stored, to tell accounts apart. Never enter a full account or card number." />
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel>
+        <TextBlock Classes="label" Text="{Binding OpeningLabel}" />
+        <TextBox Classes="num" Text="{Binding OpeningBalance}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Classes="label" Text="Opening date" />
+        <CalendarDatePicker SelectedDate="{Binding OpeningDate}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </Grid>
+    <StackPanel IsVisible="{Binding IsCard}">
+      <TextBlock Classes="label" Text="Credit limit" />
+      <TextBox Classes="num" Text="{Binding CreditLimit}" PlaceholderText="5000.00" />
+    </StackPanel>
+    <CheckBox Content="Include in net worth" IsChecked="{Binding IncludeInNetWorth}" />
+    <CheckBox Content="Count this balance as available cash in safe-to-spend" IsChecked="{Binding IncludeInSafeToSpend}" />
+    <StackPanel>
+      <TextBlock Classes="label" Text="Notes" />
+      <TextBox Text="{Binding Notes}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" />
+    </StackPanel>
+    <TextBlock Classes="error" Text="{Binding Error}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" IsEnabled="{Binding !IsBusy}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

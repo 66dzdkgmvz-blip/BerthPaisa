@@ -1,0 +1,56 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Start"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="BerthPaisa.App.Views.Start.RecoveryKeyView"
+             x:DataType="vm:RecoveryKeyViewModel">
+  <Grid RowDefinitions="40,*">
+    <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,24">
+        <c:BpIcon Data="{StaticResource Icon.Key}" Size="32" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Left" />
+        <TextBlock Classes="display" Text="Save your recovery key" Margin="0,14,0,8" />
+        <TextBlock Classes="secondary" TextWrapping="Wrap" LineHeight="20"
+                   Text="If you forget your password, this key is the only way to get back into your workspace. It is shown once. BerthPaisa has no copy and no way to reset it." />
+
+        <Border Classes="card" Margin="0,22,0,0" Padding="22,20">
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="19" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Margin="0,7" LetterSpacing="1.5" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+          <Button Command="{Binding CopyCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Copy}" Size="14" /><TextBlock Text="Copy" /></StackPanel>
+          </Button>
+          <Button Command="{Binding SaveCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Download}" Size="14" /><TextBlock Text="Save as text file…" /></StackPanel>
+          </Button>
+        </StackPanel>
+
+        <Border Classes="banner warning" Margin="0,18,0,0">
+          <TextBlock TextWrapping="Wrap" LineHeight="19"
+                     Text="Keep it offline: printed, or in a password manager. Anyone with this key and a copy of your workspace or a backup can read your data. If you lose both your password and this key, your data cannot be recovered by anyone." />
+        </Border>
+
+        <TextBlock Classes="label" Margin="0,22,0,5">
+          <Run Text="To confirm, type the last two groups (" /><Run Text="●●●●-●●●●" /><Run Text=")" />
+        </TextBlock>
+        <TextBox Text="{Binding ConfirmText}" PlaceholderText="XXXX-XXXX" FontFamily="Cascadia Mono, Consolas, monospace" />
+
+        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="38" Margin="0,18,0,0"
+                Content="I've saved my recovery key" Command="{Binding ContinueCommand}" IsEnabled="{Binding Confirmed}" IsDefault="True" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,120 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Reports"
+             xmlns:t="using:BerthPaisa.App.ViewModels.Transactions"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Reports.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+  <UserControl.Styles>
+    <Style Selector="ItemsControl.total TextBlock"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  </UserControl.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1180">
+      <StackPanel>
+        <TextBlock Classes="display" Text="Reports" />
+        <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <WrapPanel ItemSpacing="10" LineSpacing="8">
+            <StackPanel><TextBlock Classes="label" Text="Report" />
+              <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" Width="230">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ReportKindOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding UsesPeriod}"><TextBlock Classes="label" Text="Period" />
+              <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" Width="160">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="t:PeriodOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsCustom}"><TextBlock Classes="label" Text="From" /><CalendarDatePicker SelectedDate="{Binding CustomFrom}" Width="150" /></StackPanel>
+            <StackPanel IsVisible="{Binding IsCustom}"><TextBlock Classes="label" Text="To" /><CalendarDatePicker SelectedDate="{Binding CustomTo}" Width="150" /></StackPanel>
+            <StackPanel IsVisible="{Binding IsTax}"><TextBlock Classes="label" Text="Tax year" /><TextBox Classes="num" Text="{Binding TaxYear}" Width="90" MaxLength="4" /></StackPanel>
+            <StackPanel IsVisible="{Binding IsRegister}"><TextBlock Classes="label" Text="Account" />
+              <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" Width="220">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <Button Classes="accent" Content="Run" Command="{Binding RunCommand}" VerticalAlignment="Bottom" />
+            <Button Content="CSV…" Command="{Binding ExportCommand}" CommandParameter="csv" VerticalAlignment="Bottom" />
+            <Button Content="Excel…" Command="{Binding ExportCommand}" CommandParameter="xlsx" VerticalAlignment="Bottom" />
+            <Button Content="PDF…" Command="{Binding ExportCommand}" CommandParameter="pdf" VerticalAlignment="Bottom" />
+          </WrapPanel>
+          <TextBlock Classes="caption" Text="{Binding Kind.Description}" />
+          <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
+          <TextBlock Classes="caption" Text="{Binding ExportStatus}" IsVisible="{Binding ExportStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Button Classes="link" Content="Choose which categories count on the tax summary" Command="{Binding ToggleTaxCategoriesCommand}" IsVisible="{Binding IsTax}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding ShowTaxCategories}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="headline" Text="Tax summary categories" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="Spending in a category counts toward the line you choose. Changes apply immediately and to every year." />
+          <ItemsControl ItemsSource="{Binding TaxCategories}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TaxTagRowVm">
+                <Grid ColumnDefinitions="*,300" Margin="0,3">
+                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Tag}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:TaxTagOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding HasReport}">
+        <StackPanel Spacing="10">
+          <StackPanel>
+            <TextBlock Classes="headline" Text="{Binding ReportTitle}" />
+            <TextBlock Classes="caption" Text="{Binding ReportCaption}" />
+          </StackPanel>
+          <c:LineChart Series="{Binding LineChart}" Height="220" IsVisible="{Binding HasLineChart}" />
+          <c:BarChart Groups="{Binding BarChart}" SeriesNames="{Binding BarNames}" Height="220" IsVisible="{Binding HasBarChart}" />
+          <ItemsControl ItemsSource="{Binding Sections}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReportSectionVm">
+                <StackPanel Spacing="2" Margin="0,8,0,0">
+                  <TextBlock Classes="title" Text="{Binding Title}" IsVisible="{Binding HasTitle}" Margin="0,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding Header}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ReportCellVm">
+                        <TextBlock Classes="overline" Text="{Binding Text}" TextAlignment="{Binding IsNumber, Converter={x:Static c:BpConverters.RightIfTrue}}" Margin="0,0,8,4" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="secondary" Text="Nothing recorded for this period." IsVisible="{Binding IsEmpty}" />
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ReportRowVm">
+                        <ItemsControl ItemsSource="{Binding Cells}" Classes.total="{Binding IsTotal}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ReportCellVm">
+                              <TextBlock Text="{Binding Text}" Classes.num="{Binding IsNumber}" Classes.negative="{Binding IsNegative}" TextTrimming="CharacterEllipsis"
+                                         TextAlignment="{Binding IsNumber, Converter={x:Static c:BpConverters.RightIfTrue}}" Margin="0,3,8,3" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="caption" IsVisible="{Binding Truncated}" Text="Showing the first 500 rows. Export to see everything." />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{Binding Notes}">
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="caption" Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

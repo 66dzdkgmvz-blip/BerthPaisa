@@ -1,0 +1,70 @@
+# BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved.
+# Builds and tests the macOS version on GitHub-hosted Macs and produces .dmg installers.
+#  • Every push / manual run: tests, then BerthPaisa-<version>-arm64.dmg and -x64.dmg as downloadable artifacts.
+#  • Pushing a tag like v0.1.0: the same .dmg files are also attached to a GitHub Release.
+name: macOS build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  test:
+    name: Tests (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Domain tests
+        run: dotnet test tests/BerthPaisa.Domain.Tests -c Release
+      - name: Infrastructure tests (encrypted storage, backups, imports)
+        run: dotnet test tests/BerthPaisa.Infrastructure.Tests -c Release
+
+  package:
+    name: Installer (${{ matrix.rid }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [osx-arm64, osx-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build .app and .dmg
+        run: bash build/macos/package-macos.sh ${{ matrix.rid }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BerthPaisa-macOS-${{ matrix.rid }}
+          path: artifacts/macos/*.dmg
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.dmg
+          draft: true

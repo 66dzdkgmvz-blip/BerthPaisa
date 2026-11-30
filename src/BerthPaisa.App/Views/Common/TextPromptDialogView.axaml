@@ -1,0 +1,15 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Settings"
+             x:Class="BerthPaisa.App.Views.Common.TextPromptDialogView"
+             x:DataType="vm:TextPromptDialog">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="label" Text="{Binding Label}" />
+    <TextBox Text="{Binding Value}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

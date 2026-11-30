@@ -1,0 +1,6 @@
+* text=auto
+# Shell scripts run on macOS/Linux and must keep LF line endings.
+*.sh text eol=lf
+*.png binary
+*.ico binary
+*.icns binary

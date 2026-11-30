@@ -1,0 +1,22 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Goals"
+             x:Class="BerthPaisa.App.Views.Goals.GoalHistoryDialogView"
+             x:DataType="vm:GoalHistoryDialog">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="headline" Text="Formula versions" />
+    <TextBlock Classes="caption" Text="This goal uses a fixed amount, so there are no formula versions." IsVisible="{Binding NoVersions}" />
+    <ItemsControl ItemsSource="{Binding Versions}">
+      <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11.5" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Classes="headline" Text="Snapshots" />
+    <TextBlock Classes="caption" Text="No snapshots yet. They're created when the formula changes or when you save one." IsVisible="{Binding NoSnapshots}" />
+    <ScrollViewer MaxHeight="300">
+      <ItemsControl ItemsSource="{Binding Snapshots}">
+        <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" TextWrapping="Wrap" Margin="0,4" Classes="secondary" /></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <Button Classes="accent" Content="Done" HorizontalAlignment="Right" Command="{Binding DoneCommand}" IsDefault="True" />
+  </StackPanel>
+</UserControl>

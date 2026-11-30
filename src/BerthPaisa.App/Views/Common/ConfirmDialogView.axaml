@@ -1,0 +1,17 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Settings"
+             x:Class="BerthPaisa.App.Views.Common.ConfirmDialogView"
+             x:DataType="vm:ConfirmDialog">
+  <StackPanel Spacing="18">
+    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Classes="secondary" LineHeight="20" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" IsDefault="True"
+              IsVisible="{Binding !Destructive}" />
+      <Button Classes="danger" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}"
+              IsVisible="{Binding Destructive}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

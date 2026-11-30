@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BerthPaisa.App/BerthPaisa.App.csproj" />
+    <Project Path="src/BerthPaisa.Application/BerthPaisa.Application.csproj" />
+    <Project Path="src/BerthPaisa.Branding/BerthPaisa.Branding.csproj" />
+    <Project Path="src/BerthPaisa.Domain/BerthPaisa.Domain.csproj" />
+    <Project Path="src/BerthPaisa.Infrastructure/BerthPaisa.Infrastructure.csproj" />
+    <Project Path="src/BerthPaisa.Platform.Windows/BerthPaisa.Platform.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/BerthPaisa.ReleaseTool/BerthPaisa.ReleaseTool.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BerthPaisa.App.Tests/BerthPaisa.App.Tests.csproj" />
+    <Project Path="tests/BerthPaisa.Domain.Tests/BerthPaisa.Domain.Tests.csproj" />
+    <Project Path="tests/BerthPaisa.Infrastructure.Tests/BerthPaisa.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

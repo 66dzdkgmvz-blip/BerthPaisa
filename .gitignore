@@ -1,0 +1,27 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.binlog
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Never commit keys, certificates or personal data
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+*.snk
+*.bpbak
+*.db
+*.db-wal
+*.db-shm

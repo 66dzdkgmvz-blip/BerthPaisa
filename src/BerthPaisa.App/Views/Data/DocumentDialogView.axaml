@@ -1,0 +1,26 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Data"
+             xmlns:t="using:BerthPaisa.App.ViewModels.Transactions"
+             x:Class="BerthPaisa.App.Views.Data.DocumentDialogView"
+             x:DataType="vm:DocumentDialog">
+  <StackPanel Spacing="12">
+    <TextBlock FontWeight="SemiBold"><Run Text="{Binding FileName}" /><Run Text=" · " FontWeight="Normal" /><Run Text="{Binding ProfileName}" FontWeight="Normal" /></TextBlock>
+    <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding Explanation}" />
+    <Grid ColumnDefinitions="*,12,140">
+      <StackPanel IsVisible="{Binding CanLink}"><TextBlock Classes="label" Text="Related account (optional)" />
+        <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Tax year (optional)" /><TextBox Classes="num" Text="{Binding TaxYear}" PlaceholderText="2026" MaxLength="4" /></StackPanel>
+    </Grid>
+    <StackPanel><TextBlock Classes="label" Text="Note (optional)" /><TextBox Text="{Binding Note}" MaxLength="500" /></StackPanel>
+    <TextBlock Classes="error" Text="{Binding Error}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

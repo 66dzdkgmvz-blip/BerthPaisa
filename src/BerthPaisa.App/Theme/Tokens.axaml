@@ -1,0 +1,106 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<!-- Design tokens. Semantic names only; views never use raw colors. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Bp.Window" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="Bp.Sidebar" Color="#ECECEF" />
+      <SolidColorBrush x:Key="Bp.Surface" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Bp.Surface.Raised" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Bp.Surface.Sunken" Color="#F2F2F5" />
+      <SolidColorBrush x:Key="Bp.Surface.Hover" Color="#0A000000" />
+      <SolidColorBrush x:Key="Bp.Surface.Pressed" Color="#14000000" />
+      <SolidColorBrush x:Key="Bp.Border" Color="#E2E2E7" />
+      <SolidColorBrush x:Key="Bp.Border.Strong" Color="#C9C9D0" />
+      <SolidColorBrush x:Key="Bp.Divider" Color="#EBEBF0" />
+      <SolidColorBrush x:Key="Bp.Text" Color="#1D1D1F" />
+      <SolidColorBrush x:Key="Bp.Text.Secondary" Color="#6E6E73" />
+      <SolidColorBrush x:Key="Bp.Text.Tertiary" Color="#8E8E93" />
+      <SolidColorBrush x:Key="Bp.Scrim" Color="#66000000" />
+      <SolidColorBrush x:Key="Bp.Positive" Color="#1E8E4E" />
+      <SolidColorBrush x:Key="Bp.Positive.Soft" Color="#E6F4EC" />
+      <SolidColorBrush x:Key="Bp.Negative" Color="#D1342F" />
+      <SolidColorBrush x:Key="Bp.Negative.Soft" Color="#FCEBEA" />
+      <SolidColorBrush x:Key="Bp.Warning" Color="#B26A00" />
+      <SolidColorBrush x:Key="Bp.Warning.Soft" Color="#FFF4E0" />
+      <SolidColorBrush x:Key="Bp.Info.Soft" Color="#E8F1FE" />
+      <SolidColorBrush x:Key="Bp.Asset" Color="#1E8E4E" />
+      <SolidColorBrush x:Key="Bp.Liability" Color="#C2510C" />
+      <SolidColorBrush x:Key="Bp.Projection" Color="#6E56CF" />
+      <SolidColorBrush x:Key="Bp.Projection.Soft" Color="#EFEBFC" />
+      <SolidColorBrush x:Key="Bp.Track" Color="#E8E8ED" />
+      <SolidColorBrush x:Key="Bp.Demo" Color="#8A5A00" />
+      <SolidColorBrush x:Key="Bp.Demo.Soft" Color="#FFF1CC" />
+      <!-- Colour-blind-aware categorical palette (Okabe–Ito derived, tuned for contrast on white). -->
+      <SolidColorBrush x:Key="Bp.Chart.1" Color="#2F6FDE" />
+      <SolidColorBrush x:Key="Bp.Chart.2" Color="#E07A10" />
+      <SolidColorBrush x:Key="Bp.Chart.3" Color="#17936B" />
+      <SolidColorBrush x:Key="Bp.Chart.4" Color="#C2418C" />
+      <SolidColorBrush x:Key="Bp.Chart.5" Color="#5B8DB8" />
+      <SolidColorBrush x:Key="Bp.Chart.6" Color="#B8960C" />
+      <SolidColorBrush x:Key="Bp.Chart.7" Color="#7A5AC8" />
+      <SolidColorBrush x:Key="Bp.Chart.8" Color="#7C7C84" />
+      <BoxShadows x:Key="Bp.Shadow.Card">0 1 2 0 #0F000000</BoxShadows>
+      <BoxShadows x:Key="Bp.Shadow.Dialog">0 12 40 0 #2A000000</BoxShadows>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Bp.Window" Color="#161618" />
+      <SolidColorBrush x:Key="Bp.Sidebar" Color="#1E1E21" />
+      <SolidColorBrush x:Key="Bp.Surface" Color="#232326" />
+      <SolidColorBrush x:Key="Bp.Surface.Raised" Color="#2B2B2F" />
+      <SolidColorBrush x:Key="Bp.Surface.Sunken" Color="#1B1B1E" />
+      <SolidColorBrush x:Key="Bp.Surface.Hover" Color="#12FFFFFF" />
+      <SolidColorBrush x:Key="Bp.Surface.Pressed" Color="#1FFFFFFF" />
+      <SolidColorBrush x:Key="Bp.Border" Color="#333338" />
+      <SolidColorBrush x:Key="Bp.Border.Strong" Color="#48484E" />
+      <SolidColorBrush x:Key="Bp.Divider" Color="#2E2E33" />
+      <SolidColorBrush x:Key="Bp.Text" Color="#F2F2F5" />
+      <SolidColorBrush x:Key="Bp.Text.Secondary" Color="#A1A1A8" />
+      <SolidColorBrush x:Key="Bp.Text.Tertiary" Color="#7C7C84" />
+      <SolidColorBrush x:Key="Bp.Scrim" Color="#99000000" />
+      <SolidColorBrush x:Key="Bp.Positive" Color="#3CC47C" />
+      <SolidColorBrush x:Key="Bp.Positive.Soft" Color="#16301F" />
+      <SolidColorBrush x:Key="Bp.Negative" Color="#FF6B63" />
+      <SolidColorBrush x:Key="Bp.Negative.Soft" Color="#3A1C1B" />
+      <SolidColorBrush x:Key="Bp.Warning" Color="#F0A93B" />
+      <SolidColorBrush x:Key="Bp.Warning.Soft" Color="#36290F" />
+      <SolidColorBrush x:Key="Bp.Info.Soft" Color="#172A45" />
+      <SolidColorBrush x:Key="Bp.Asset" Color="#3CC47C" />
+      <SolidColorBrush x:Key="Bp.Liability" Color="#F08A4B" />
+      <SolidColorBrush x:Key="Bp.Projection" Color="#A897F0" />
+      <SolidColorBrush x:Key="Bp.Projection.Soft" Color="#262038" />
+      <SolidColorBrush x:Key="Bp.Track" Color="#38383E" />
+      <SolidColorBrush x:Key="Bp.Demo" Color="#F2C14E" />
+      <SolidColorBrush x:Key="Bp.Demo.Soft" Color="#3A2E10" />
+      <SolidColorBrush x:Key="Bp.Chart.1" Color="#5B93F0" />
+      <SolidColorBrush x:Key="Bp.Chart.2" Color="#F29A3E" />
+      <SolidColorBrush x:Key="Bp.Chart.3" Color="#3BBF92" />
+      <SolidColorBrush x:Key="Bp.Chart.4" Color="#E36AAF" />
+      <SolidColorBrush x:Key="Bp.Chart.5" Color="#86B2D8" />
+      <SolidColorBrush x:Key="Bp.Chart.6" Color="#D9B636" />
+      <SolidColorBrush x:Key="Bp.Chart.7" Color="#A08AE8" />
+      <SolidColorBrush x:Key="Bp.Chart.8" Color="#9C9CA4" />
+      <BoxShadows x:Key="Bp.Shadow.Card">0 0 0 0 #00000000</BoxShadows>
+      <BoxShadows x:Key="Bp.Shadow.Dialog">0 16 48 0 #66000000</BoxShadows>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Accent brushes are replaced at runtime by ThemeService when the user picks an accent. -->
+  <SolidColorBrush x:Key="Bp.Accent" Color="#0A72E8" />
+  <SolidColorBrush x:Key="Bp.Accent.Soft" Color="#1F0A72E8" />
+  <SolidColorBrush x:Key="Bp.OnAccent" Color="#FFFFFF" />
+
+  <FontFamily x:Key="ContentControlThemeFontFamily">fonts:Inter#Inter, $Default</FontFamily>
+  <CornerRadius x:Key="ControlCornerRadius">7</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+  <CornerRadius x:Key="Bp.Radius.Card">12</CornerRadius>
+  <CornerRadius x:Key="Bp.Radius.Dialog">14</CornerRadius>
+  <x:Double x:Key="Bp.Font.Display">26</x:Double>
+  <x:Double x:Key="Bp.Font.Title">18</x:Double>
+  <x:Double x:Key="Bp.Font.Headline">14</x:Double>
+  <x:Double x:Key="Bp.Font.Body">13</x:Double>
+  <x:Double x:Key="Bp.Font.Caption">11.5</x:Double>
+  <x:Double x:Key="Bp.Font.Figure">28</x:Double>
+  <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
+</ResourceDictionary>

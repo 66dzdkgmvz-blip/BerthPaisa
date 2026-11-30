@@ -1,0 +1,81 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.CashFlow"
+             xmlns:t="using:BerthPaisa.App.ViewModels.Transactions"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.CashFlow.ScheduleEditorDialogView"
+             x:DataType="vm:ScheduleEditorDialog">
+  <StackPanel Spacing="12">
+    <Grid ColumnDefinitions="*,12,170">
+      <StackPanel>
+        <TextBlock Classes="label" Text="Name" />
+        <TextBox Text="{Binding Name}" PlaceholderText="e.g. Rent, Salary, Netflix" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Classes="label" Text="Type" />
+        <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static c:Fmt.EnumWords}}" x:CompileBindings="False" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel>
+        <TextBlock Classes="label" Text="{Binding AccountLabel}" />
+        <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="2" IsVisible="{Binding IsTransferLike}">
+        <TextBlock Classes="label" Text="To account" />
+        <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding ToAccount}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="2" IsVisible="{Binding ShowCategory}">
+        <TextBlock Classes="label" Text="Category" />
+        <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" HorizontalAlignment="Stretch" MaxDropDownHeight="360">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="t:CategoryOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*,12,*">
+      <StackPanel>
+        <TextBlock Classes="label" Text="Amount" />
+        <TextBox Classes="num" Text="{Binding AmountText}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Classes="label" Text="Repeats" />
+        <ComboBox ItemsSource="{Binding Frequencies}" SelectedItem="{Binding Frequency}" HorizontalAlignment="Stretch"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static c:Fmt.EnumWords}}" x:CompileBindings="False" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="4">
+        <TextBlock Classes="label" Text="First date" />
+        <CalendarDatePicker SelectedDate="{Binding FirstDate}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel IsVisible="{Binding IsSemiMonthly}">
+        <TextBlock Classes="label" Text="Second day of month (0 = last day)" />
+        <TextBox Classes="num" Text="{Binding SecondDay}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Classes="label" Text="Ends (optional)" />
+        <CalendarDatePicker SelectedDate="{Binding EndDate}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </Grid>
+    <StackPanel>
+      <TextBlock Classes="label" Text="Payee as it appears on statements (helps match payments automatically)" />
+      <TextBox Text="{Binding Payee}" />
+    </StackPanel>
+    <WrapPanel ItemSpacing="18">
+      <CheckBox Content="Amount varies (estimate)" IsChecked="{Binding IsEstimate}" />
+      <CheckBox Content="Essential" IsChecked="{Binding IsEssential}" />
+      <CheckBox Content="Active" IsChecked="{Binding IsActive}" />
+    </WrapPanel>
+    <TextBlock Classes="caption" TextWrapping="Wrap"
+               Text="Scheduled items are plans. BerthPaisa never sends payments. When the real transaction is recorded, the matching occurrence is marked paid so it is not counted twice." />
+    <TextBlock Classes="error" Text="{Binding Error}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

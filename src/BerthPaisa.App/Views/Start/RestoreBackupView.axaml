@@ -1,0 +1,43 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Start"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Start.RestoreBackupView"
+             x:DataType="vm:RestoreBackupViewModel">
+  <ScrollViewer>
+    <StackPanel MaxWidth="520" Margin="24,56,24,24" Spacing="12">
+      <Button Classes="link" Content="← Back" Command="{Binding BackCommand}" HorizontalAlignment="Left" />
+      <TextBlock Classes="display" Text="Restore from a backup" />
+      <TextBlock Classes="secondary" TextWrapping="Wrap"
+                 Text="Bring a workspace to this computer from a .bpbackup file. You'll need the backup password that was chosen when the backup was made." />
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="Choose backup file…" Command="{Binding ChooseFileCommand}" IsEnabled="{Binding !IsBusy}" />
+            <TextBlock Classes="secondary" VerticalAlignment="Center" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding Step, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=file}" Spacing="6">
+            <TextBlock Classes="label" Text="Backup password" />
+            <TextBox Text="{Binding BackupPassword}" PasswordChar="•" />
+            <Button Classes="accent" Content="Open and verify" Command="{Binding OpenCommand}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding Step, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=password}">
+        <StackPanel Spacing="8">
+          <Border Classes="banner positive"><TextBlock TextWrapping="Wrap" Text="{Binding Summary}" /></Border>
+          <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Set the password you'll use to unlock this workspace on this computer. A new recovery key is created next; write it down." />
+          <TextBlock Classes="label" Text="New workspace password" />
+          <TextBox Text="{Binding NewPassword}" PasswordChar="•" />
+          <TextBlock Classes="label" Text="Confirm password" />
+          <TextBox Text="{Binding Confirm}" PasswordChar="•" />
+          <Button Classes="accent" Content="Restore workspace" Command="{Binding RestoreCommand}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+        </StackPanel>
+      </Border>
+      <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

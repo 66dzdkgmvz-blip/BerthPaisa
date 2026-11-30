@@ -1,0 +1,60 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Start"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="BerthPaisa.App.Views.Start.WelcomeView"
+             x:DataType="vm:WelcomeViewModel">
+  <Grid RowDefinitions="40,*,Auto">
+    <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0" Margin="0,24">
+        <Image Source="avares://BerthPaisa/Assets/berthpaisa-128.png" Width="76" Height="76" />
+        <TextBlock Classes="display" Text="Welcome to BerthPaisa" HorizontalAlignment="Center" Margin="0,20,0,8" />
+        <TextBlock Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" FontSize="14" LineHeight="21"
+                   Text="A private workspace for your accounts, budgets, debts, investments and plans." />
+
+        <Border Classes="card" Margin="0,28,0,0" Padding="20,6">
+          <StackPanel>
+            <Grid ColumnDefinitions="Auto,*" Margin="0,12">
+              <c:BpIcon Data="{StaticResource Icon.Lock}" Size="20" Foreground="{DynamicResource Bp.Accent}" VerticalAlignment="Top" Margin="0,1,14,0" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="headline" Text="Encrypted on this computer" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Your data is encrypted with a key only your password, recovery key or Windows Hello can unlock." />
+              </StackPanel>
+            </Grid>
+            <Border Classes="divider" />
+            <Grid ColumnDefinitions="Auto,*" Margin="0,12">
+              <c:BpIcon Data="{StaticResource Icon.Shield}" Size="20" Foreground="{DynamicResource Bp.Accent}" VerticalAlignment="Top" Margin="0,1,14,0" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="headline" Text="No account, no cloud, no tracking" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Nothing is uploaded. Calculations run locally, and BerthPaisa never connects to your bank." />
+              </StackPanel>
+            </Grid>
+            <Border Classes="divider" />
+            <Grid ColumnDefinitions="Auto,*" Margin="0,12">
+              <c:BpIcon Data="{StaticResource Icon.Calculator}" Size="20" Foreground="{DynamicResource Bp.Accent}" VerticalAlignment="Top" Margin="0,1,14,0" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="headline" Text="Calculations you can inspect" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Every important figure shows its inputs, formula and assumptions." />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Button Classes="accent" Content="Create your workspace" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                MinHeight="38" Margin="0,24,0,0" Command="{Binding CreateCommand}" IsDefault="True" />
+        <Button Content="Explore the demo workspace" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                MinHeight="38" Margin="0,10,0,0" Command="{Binding OpenDemoCommand}" />
+        <TextBlock Classes="caption" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"
+                   Text="The demo uses fictional data in a separate workspace and never mixes with your own." />
+        <Button Classes="link" Content="Restore from a backup" HorizontalAlignment="Center" Margin="0,8,0,0" Command="{Binding RestoreBackupCommand}" />
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,16" Spacing="2">
+      <TextBlock Classes="caption" Text="{Binding CreatorLine}" HorizontalAlignment="Center" />
+      <TextBlock Classes="caption" Text="{Binding Copyright}" HorizontalAlignment="Center" />
+    </StackPanel>
+  </Grid>
+</UserControl>

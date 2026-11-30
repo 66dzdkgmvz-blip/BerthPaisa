@@ -1,0 +1,47 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Investments"
+             xmlns:t="using:BerthPaisa.App.ViewModels.Transactions"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Investments.InvestmentTxnDialogView"
+             x:DataType="vm:InvestmentTxnDialog">
+  <StackPanel Spacing="12">
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Account" />
+        <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Type" />
+        <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static c:Fmt.EnumWords}}" x:CompileBindings="False" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Security" />
+        <ComboBox ItemsSource="{Binding Securities}" SelectedItem="{Binding Security}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:SecurityOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Date" /><CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" /></StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*,12,*">
+      <StackPanel IsVisible="{Binding UsesShares}"><TextBlock Classes="label" Text="{Binding QuantityLabel}" /><TextBox Classes="num" Text="{Binding Quantity}" /></StackPanel>
+      <StackPanel Grid.Column="2" IsVisible="{Binding UsesPrice}"><TextBlock Classes="label" Text="Price per share" /><TextBox Classes="num" Text="{Binding Price}" /></StackPanel>
+      <StackPanel Grid.Column="4" IsVisible="{Binding UsesFees}"><TextBlock Classes="label" Text="Fees" /><TextBox Classes="num" Text="{Binding Fees}" /></StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*" IsVisible="{Binding UsesAmount}">
+      <StackPanel><TextBlock Classes="label" Text="{Binding AmountLabel}" /><TextBox Classes="num" Text="{Binding Amount}" /></StackPanel>
+      <StackPanel Grid.Column="2" IsVisible="{Binding UsesAcquired}"><TextBlock Classes="label" Text="Originally acquired" /><CalendarDatePicker SelectedDate="{Binding AcquiredOn}" HorizontalAlignment="Stretch" /></StackPanel>
+    </Grid>
+    <StackPanel><TextBlock Classes="label" Text="Notes" /><TextBox Text="{Binding Notes}" /></StackPanel>
+    <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Hint}" IsVisible="{Binding Hint, Converter={x:Static c:Fmt.StringNotEmpty}}" />
+    <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,439 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Dashboard"
+             xmlns:ap="using:BerthPaisa.Application.Planning"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Dashboard.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+  <UserControl.Resources>
+    <!-- Shared widget chrome: title row plus customize controls. -->
+    <ControlTheme x:Key="WidgetFrame" TargetType="ContentControl">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Classes="card" x:DataType="vm:WidgetVm">
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                <TextBlock Classes="headline" Text="{Binding Title}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" IsVisible="{Binding Customizing}">
+                  <Button Classes="icon" ToolTip.Tip="Move earlier" AutomationProperties.Name="Move earlier"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).MoveCommand}" CommandParameter="{Binding}">
+                    <c:BpIcon Data="{StaticResource Icon.ChevronLeft}" Size="14" />
+                  </Button>
+                  <Button Classes="icon" ToolTip.Tip="Move later" AutomationProperties.Name="Move later"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).MoveDownCommand}" CommandParameter="{Binding}">
+                    <c:BpIcon Data="{StaticResource Icon.ChevronRight}" Size="14" />
+                  </Button>
+                  <Button Classes="ghost" FontSize="11.5" Padding="6,2" Content="{Binding SizeLabel}" ToolTip.Tip="Change size"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ResizeCommand}" CommandParameter="{Binding}" />
+                  <Button Classes="ghost" FontSize="11.5" Padding="6,2" Content="Chart" IsVisible="{Binding SupportsChartChoice}" ToolTip.Tip="Switch chart type"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ToggleChartCommand}" CommandParameter="{Binding}" />
+                  <Button Classes="icon" ToolTip.Tip="Hide widget" AutomationProperties.Name="Hide widget"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HideCommand}" CommandParameter="{Binding}">
+                    <c:BpIcon Data="{StaticResource Icon.EyeOff}" Size="14" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </DockPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1240">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="{Binding Greeting}" />
+          <TextBlock Classes="caption"><Run Text="{Binding ScopeLabel}" /><Run Text=" · " /><Run Text="{Binding MonthLabel}" /></TextBlock>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ComboBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding ActiveLayout}" MinWidth="150" IsVisible="{Binding Customizing}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="ap:DashboardLayout"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Content="Save as…" Command="{Binding SaveAsNewLayoutCommand}" IsVisible="{Binding Customizing}" />
+          <Button Classes="ghost" Content="Delete layout" Command="{Binding DeleteLayoutCommand}" IsVisible="{Binding Customizing}" />
+          <Button Classes="ghost" Content="Restore default" Command="{Binding RestoreDefaultCommand}" IsVisible="{Binding Customizing}" />
+          <ToggleButton IsChecked="{Binding Customizing}" ToolTip.Tip="Rearrange, resize, show or hide widgets">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Dashboard}" Size="14" /><TextBlock Text="Customize" /></StackPanel>
+          </ToggleButton>
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="banner" IsVisible="{Binding Customizing}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Arrange widgets with the arrows, change their size, or hide them. Changes are saved to this layout automatically." TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HiddenKinds.Count, Converter={x:Static c:Fmt.CountNotZero}}">
+            <TextBlock Classes="caption" Text="Hidden:" VerticalAlignment="Center" />
+            <ItemsControl ItemsSource="{Binding HiddenKinds}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:WidgetKind">
+                  <Button Content="{Binding StringFormat='+ {0}'}" FontSize="12" Padding="8,2"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ShowWidgetCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- First run -->
+      <Border Classes="card" IsVisible="{Binding !HasAccounts}" Padding="28">
+        <StackPanel Spacing="12" MaxWidth="560" HorizontalAlignment="Left">
+          <TextBlock Classes="title" Text="Let's set up your workspace" />
+          <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Everything on this dashboard comes from records you add. Nothing is invented. You can skip any step and come back later." />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button Classes="accent" Content="1 · Add accounts" Command="{Binding GoCommand}" CommandParameter="accounts" />
+            <Button Content="2 · Record transactions" Command="{Binding GoCommand}" CommandParameter="transactions" />
+            <Button Content="3 · Add bills &amp; paydays" Command="{Binding GoCommand}" CommandParameter="cashflow" />
+            <Button Content="4 · Set goals" Command="{Binding GoCommand}" CommandParameter="goals" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Visible}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:DashboardPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.DataTemplates>
+          <!-- Warnings -->
+          <DataTemplate DataType="vm:WarningsWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:WarningsWidget">
+                  <StackPanel Spacing="6">
+                    <TextBlock Classes="caption" Text="Nothing needs attention right now." IsVisible="{Binding !HasContent}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WarningItem">
+                          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,3">
+                            <c:BpIcon Data="{StaticResource Icon.Warning}" Size="14" Foreground="{DynamicResource Bp.Warning}" Margin="0,0,10,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                            <Button Grid.Column="2" Classes="link" Content="Review →" FontSize="12" IsVisible="{Binding Action, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GoCommand}" CommandParameter="{Binding Action}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Net worth -->
+          <DataTemplate DataType="vm:NetWorthWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:NetWorthWidget">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="figure" Text="{Binding NetWorth, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                    <TextBlock Classes="caption">
+                      <Run Text="Assets " /><Run Text="{Binding Assets, Converter={x:Static c:Fmt.MoneyWholeConverter}}" Foreground="{DynamicResource Bp.Asset}" />
+                      <Run Text=" · Owed " /><Run Text="{Binding Liabilities, Converter={x:Static c:Fmt.MoneyWholeConverter}}" Foreground="{DynamicResource Bp.Liability}" />
+                    </TextBlock>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Month flow -->
+          <DataTemplate DataType="vm:MonthFlowWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:MonthFlowWidget">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="figure" Text="{Binding Net, Converter={x:Static c:Fmt.MoneySignedConverter}}" Classes.positive="{Binding Net, Converter={x:Static c:Fmt.IsPositive}}" />
+                    <TextBlock Classes="caption">
+                      <Run Text="Income " /><Run Text="{Binding Income, Converter={x:Static c:Fmt.MoneyWholeConverter}}" />
+                      <Run Text=" · Spent " /><Run Text="{Binding Spending, Converter={x:Static c:Fmt.MoneyWholeConverter}}" />
+                    </TextBlock>
+                    <TextBlock Classes="caption" IsVisible="{Binding OthersShare, Converter={x:Static c:Fmt.IsNonZero}}">
+                      <Run Text="Paid for others (not in your spending): " /><Run Text="{Binding OthersShare, Converter={x:Static c:Fmt.MoneyWholeConverter}}" />
+                    </TextBlock>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Safe to spend -->
+          <DataTemplate DataType="vm:SafeToSpendWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:SafeToSpendWidget">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="figure" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                    <TextBlock Classes="caption"><Run Text="≈ " /><Run Text="{Binding PerDay, Converter={x:Static c:Fmt.MoneyConverter}}" /><Run Text="/day · " /><Run Text="{Binding Period}" /></TextBlock>
+                    <TextBlock Classes="caption"><Run Text="Cash balance " /><Run Text="{Binding Cash, Converter={x:Static c:Fmt.MoneyWholeConverter}}" /></TextBlock>
+                    <Button Classes="link" Content="How it's calculated →" FontSize="12" HorizontalAlignment="Left"
+                            Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GoCommand}" CommandParameter="cashflow" />
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Forecast -->
+          <DataTemplate DataType="vm:ForecastWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:ForecastWidget">
+                  <StackPanel Spacing="6">
+                    <TextBlock Classes="caption warning" Text="{Binding Warning}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <c:LineChart Series="{Binding Series}" Threshold="{Binding Threshold}" ThresholdLabel="Low-balance level" Height="190" />
+                    <TextBlock Classes="caption" Text="Projection from scheduled items only. Dashed = projected." />
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Upcoming -->
+          <DataTemplate DataType="vm:UpcomingWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:UpcomingWidget">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="caption" Text="Nothing scheduled in the next three weeks." TextWrapping="Wrap" IsVisible="{Binding Items.Count, Converter={x:Static c:Fmt.CountZero}}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:UpcomingItem">
+                          <Grid ColumnDefinitions="52,*,Auto" Margin="0,4">
+                            <TextBlock Classes="secondary num" Text="{Binding Date}" Classes.negative="{Binding IsOverdue}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="2" Classes="num" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneySignedConverter}}" Classes.positive="{Binding IsInflow}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Spending -->
+          <DataTemplate DataType="vm:SpendingWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:SpendingWidget">
+                  <StackPanel>
+                    <TextBlock Classes="caption" Text="No spending recorded this month yet." IsVisible="{Binding Legend.Count, Converter={x:Static c:Fmt.CountZero}}" />
+                    <Grid ColumnDefinitions="Auto,20,*" IsVisible="{Binding IsDonut}">
+                      <c:DonutChart Slices="{Binding Slices}" Width="150" Height="150" CenterText="{Binding Total, Converter={x:Static c:Fmt.MoneyWholeConverter}}" CenterCaption="this month" />
+                      <ItemsControl Grid.Column="2" ItemsSource="{Binding Legend}" VerticalAlignment="Center">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:LegendItem">
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,3">
+                              <Ellipse Width="9" Height="9" Fill="{Binding BrushKey, Converter={x:Static c:ResourceLookupConverter.Instance}}" Margin="0,0,8,0" />
+                              <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="2" Classes="num" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneyWholeConverter}}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Legend}" IsVisible="{Binding IsBars}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LegendItem">
+                          <StackPanel Spacing="3" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Name}" />
+                              <TextBlock Grid.Column="1" Classes="num" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="6" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Budget -->
+          <DataTemplate DataType="vm:BudgetWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:BudgetWidget">
+                  <StackPanel Spacing="6">
+                    <StackPanel IsVisible="{Binding !HasBudget}" Spacing="6">
+                      <TextBlock Classes="caption" Text="No budget yet." />
+                      <Button Content="Create a budget" HorizontalAlignment="Left" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GoCommand}" CommandParameter="budgets" />
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="{Binding Name}" IsVisible="{Binding HasBudget}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BudgetItem">
+                          <StackPanel Spacing="3" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="1" Classes="caption num">
+                                <Run Text="{Binding Spent, Converter={x:Static c:Fmt.MoneyWholeConverter}}" /><Run Text=" / " /><Run Text="{Binding Available, Converter={x:Static c:Fmt.MoneyWholeConverter}}" />
+                              </TextBlock>
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="6" Classes.over="{Binding Over}" Classes.warn="{Binding Warn}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Cash-flow trend -->
+          <DataTemplate DataType="vm:CashFlowTrendWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:CashFlowTrendWidget">
+                  <StackPanel Spacing="6">
+                    <c:BarChart Groups="{Binding Groups}" Height="180" SeriesBrushes="{x:Static c:ChartPresets.IncomeVsSpending}" SeriesNames="{x:Static c:ChartPresets.IncomeVsSpendingNames}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <StackPanel Orientation="Horizontal" Spacing="5"><Ellipse Width="8" Height="8" Fill="{DynamicResource Bp.Positive}" /><TextBlock Classes="caption" Text="Income" /></StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="5"><Ellipse Width="8" Height="8" Fill="{DynamicResource Bp.Chart.2}" /><TextBlock Classes="caption" Text="Spending" /></StackPanel>
+                    </StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Goals -->
+          <DataTemplate DataType="vm:GoalsWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:GoalsWidget">
+                  <StackPanel Spacing="6">
+                    <StackPanel IsVisible="{Binding Items.Count, Converter={x:Static c:Fmt.CountZero}}" Spacing="6">
+                      <TextBlock Classes="caption" Text="No active goals." />
+                      <Button Content="Set a goal" HorizontalAlignment="Left" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GoCommand}" CommandParameter="goals" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GoalItem">
+                          <StackPanel Spacing="3" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="1" Classes="caption num"><Run Text="{Binding Current, Converter={x:Static c:Fmt.MoneyWholeConverter}}" /><Run Text=" / " /><Run Text="{Binding Target}" /></TextBlock>
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="6" />
+                            <TextBlock Classes="caption" Text="{Binding Note}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Owed -->
+          <DataTemplate DataType="vm:OwedWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:OwedWidget">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="figure" Text="{Binding Total, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                    <TextBlock Classes="caption"><Run Text="{Binding People}" /><Run Text=" person(s) owe you for shared purchases" /></TextBlock>
+                    <Button Classes="link" Content="Shared &amp; owed →" FontSize="12" HorizontalAlignment="Left"
+                            Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GoCommand}" CommandParameter="transactions" />
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Credit utilization -->
+          <DataTemplate DataType="vm:CreditUtilizationWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:CreditUtilizationWidget">
+                  <StackPanel Spacing="6">
+                    <TextBlock Classes="caption" Text="No credit cards yet." IsVisible="{Binding Cards.Count, Converter={x:Static c:Fmt.CountZero}}" />
+                    <TextBlock Classes="figure-sm" Text="{Binding Overall, Converter={x:Static c:Fmt.PercentConverter}}" IsVisible="{Binding Cards.Count, Converter={x:Static c:Fmt.CountNotZero}}" />
+                    <ItemsControl ItemsSource="{Binding Cards}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:UtilizationItem">
+                          <StackPanel Spacing="3" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="1" Classes="caption num"><Run Text="{Binding Owed, Converter={x:Static c:Fmt.MoneyWholeConverter}}" /><Run Text=" / " /><Run Text="{Binding Limit}" /></TextBlock>
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="6" Classes.warn="{Binding High}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Debt -->
+          <DataTemplate DataType="vm:DebtWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:DebtWidget">
+                  <StackPanel Spacing="6">
+                    <TextBlock Classes="caption" Text="No debts recorded. Nice." IsVisible="{Binding Items.Count, Converter={x:Static c:Fmt.CountZero}}" />
+                    <TextBlock Classes="figure-sm liability" Text="{Binding Total, Converter={x:Static c:Fmt.MoneyConverter}}" IsVisible="{Binding Items.Count, Converter={x:Static c:Fmt.CountNotZero}}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DebtItem">
+                          <StackPanel Spacing="3" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="1" Classes="num" Text="{Binding Owed, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Paid}" Height="5" Classes="positive" />
+                            <TextBlock Classes="caption" Text="{Binding Note}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+
+          <!-- Recent -->
+          <DataTemplate DataType="vm:RecentWidget">
+            <ContentControl Theme="{StaticResource WidgetFrame}" Content="{Binding}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:RecentWidget">
+                  <StackPanel>
+                    <TextBlock Classes="caption" Text="No transactions yet." IsVisible="{Binding Rows.Count, Converter={x:Static c:Fmt.CountZero}}" />
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RecentRowVm">
+                          <Grid ColumnDefinitions="56,*,Auto" Margin="0,4">
+                            <TextBlock Classes="secondary num" Text="{Binding Date}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1">
+                              <TextBlock Text="{Binding Payee}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="caption" Text="{Binding Category}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Classes="num" VerticalAlignment="Center" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneySignedConverter}}"
+                                       Classes.positive="{Binding IsInflow}" Classes.tertiary="{Binding IsTransfer}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </DataTemplate>
+        </ItemsControl.DataTemplates>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

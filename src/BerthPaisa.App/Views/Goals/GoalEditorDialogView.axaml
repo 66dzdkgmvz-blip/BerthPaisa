@@ -1,0 +1,146 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Goals"
+             xmlns:t="using:BerthPaisa.App.ViewModels.Transactions"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Goals.GoalEditorDialogView"
+             x:DataType="vm:GoalEditorDialog">
+  <ScrollViewer MaxHeight="640">
+    <StackPanel Spacing="12" Margin="0,0,8,0">
+      <StackPanel IsVisible="{Binding IsNew}">
+        <TextBlock Classes="label" Text="Start from a template" />
+        <ComboBox ItemsSource="{Binding TemplateList}" SelectedItem="{Binding Template}" HorizontalAlignment="Stretch" PlaceholderText="Emergency fund">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:GoalTemplate">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Classes="caption" Text="{Binding Description}" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,12,180,12,90">
+        <StackPanel>
+          <TextBlock Classes="label" Text="Name" />
+          <TextBox Text="{Binding Name}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="Kind" />
+          <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static c:Fmt.EnumWords}}" x:CompileBindings="False" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Column="4">
+          <TextBlock Classes="label" Text="Priority" />
+          <TextBox Classes="num" Text="{Binding Priority}" ToolTip.Tip="1 = highest" />
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="well">
+        <StackPanel Spacing="10">
+          <Border Classes="segments" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Classes="segment" GroupName="target-mode" Content="Fixed amount" IsChecked="{Binding UseFixed, Mode=OneWay}"
+                           Command="{Binding SetTargetModeCommand}" CommandParameter="fixed" />
+              <RadioButton Classes="segment" GroupName="target-mode" Content="Formula" IsChecked="{Binding UseFormula, Mode=OneWay}"
+                           Command="{Binding SetTargetModeCommand}" CommandParameter="formula" />
+            </StackPanel>
+          </Border>
+          <StackPanel IsVisible="{Binding UseFixed}">
+            <TextBlock Classes="label" Text="Target amount" />
+            <TextBox Classes="num" Text="{Binding FixedTarget}" Width="200" HorizontalAlignment="Left" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding UseFormula}" Spacing="8">
+            <TextBlock Classes="label" Text="Target formula" />
+            <TextBox Text="{Binding Formula}" FontFamily="Cascadia Mono, Consolas, monospace" AcceptsReturn="False" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:BpIcon Data="{StaticResource Icon.Check}" Size="13" Foreground="{DynamicResource Bp.Positive}" IsVisible="{Binding FormulaOk}" />
+              <c:BpIcon Data="{StaticResource Icon.Warning}" Size="13" Foreground="{DynamicResource Bp.Negative}" IsVisible="{Binding !FormulaOk}" />
+              <TextBlock Classes="caption" Text="{Binding FormulaStatus}" TextWrapping="Wrap" Classes.negative="{Binding !FormulaOk}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="headline" Text="Inputs" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="link" Content="+ Add input" Command="{Binding AddInputCommand}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Inputs}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:GoalInputVm">
+                  <Grid ColumnDefinitions="*,8,120,8,*,Auto" Margin="0,0,0,6">
+                    <TextBox Text="{Binding Label}" />
+                    <TextBox Grid.Column="2" Classes="num" Text="{Binding Value}" />
+                    <TextBlock Grid.Column="4" Classes="caption" FontFamily="Cascadia Mono, Consolas, monospace" VerticalAlignment="Center" Text="{Binding Key}" ToolTip.Tip="Use this name in the formula" />
+                    <Button Grid.Column="5" Classes="icon" Command="{Binding RemoveCommand}" AutomationProperties.Name="Remove input">
+                      <c:BpIcon Data="{StaticResource Icon.Close}" Size="13" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Expander Header="Available names and functions">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="caption" FontFamily="Cascadia Mono, Consolas, monospace" Text="{Binding BuiltInHelp}" TextWrapping="Wrap" />
+                <TextBlock Classes="caption" FontFamily="Cascadia Mono, Consolas, monospace" Text="{Binding FunctionHelp}" TextWrapping="Wrap" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Operators: + − * / % ^ (whole-number powers), comparisons, and/or/not. Formulas can only do arithmetic; they cannot run code or access files." />
+              </StackPanel>
+            </Expander>
+          </StackPanel>
+          <TextBlock FontWeight="SemiBold" Text="{Binding Preview}" IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,12,*,12,*">
+        <StackPanel>
+          <TextBlock Classes="label" Text="Target date (optional)" />
+          <CalendarDatePicker SelectedDate="{Binding TargetDate}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="Planned monthly (0 = no cap)" />
+          <TextBox Classes="num" Text="{Binding Planned}" />
+        </StackPanel>
+        <StackPanel Grid.Column="4">
+          <TextBlock Classes="label" Text="Expected annual return %" />
+          <TextBox Classes="num" Text="{Binding ReturnPercent}" ToolTip.Tip="An assumption, not a promise. Use 0 for cash savings." />
+        </StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,12,*,12,*">
+        <StackPanel>
+          <TextBlock Classes="label" Text="Track a linked account (optional)" />
+          <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding LinkedAccount}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="t:AccountOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="Starting amount" />
+          <TextBox Classes="num" Text="{Binding Starting}" />
+        </StackPanel>
+        <StackPanel Grid.Column="4">
+          <TextBlock Classes="label" Text="Status" />
+          <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status}" HorizontalAlignment="Stretch"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static c:Fmt.EnumWords}}" x:CompileBindings="False" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel IsVisible="{Binding HasDependencies}" Spacing="4">
+        <TextBlock Classes="label" Text="Start this goal only after these are complete" />
+        <ItemsControl ItemsSource="{Binding Dependencies}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="14" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DependencyOptionVm"><CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel>
+        <TextBlock Classes="label" Text="Notes" />
+        <TextBox Text="{Binding Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" />
+      </StackPanel>
+      <TextBlock Classes="caption" TextWrapping="Wrap"
+                 Text="Changing the formula creates a new version. The result under the previous version is saved as a snapshot, so history is never silently rewritten." />
+      <TextBlock Classes="error" Text="{Binding Error}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+        <Button Classes="accent" Content="Save goal" Command="{Binding SaveCommand}" IsDefault="True" IsEnabled="{Binding !IsBusy}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

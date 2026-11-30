@@ -1,0 +1,60 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Start"
+             xmlns:ws="using:BerthPaisa.Application.Workspaces"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="BerthPaisa.App.Views.Start.LockView"
+             x:DataType="vm:LockViewModel">
+  <Grid RowDefinitions="40,*,Auto">
+    <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+    <StackPanel Grid.Row="1" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Image Source="avares://BerthPaisa/Assets/berthpaisa-128.png" Width="64" Height="64" />
+      <TextBlock Classes="title" Text="{Binding Selected.Name}" HorizontalAlignment="Center" Margin="0,16,0,2" />
+      <TextBlock Classes="caption" Text="Locked" HorizontalAlignment="Center" />
+
+      <ComboBox ItemsSource="{Binding Workspaces}" SelectedItem="{Binding Selected}" IsVisible="{Binding HasMultiple}"
+                HorizontalAlignment="Stretch" Margin="0,20,0,0">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="ws:WorkspaceSummary">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Name}" />
+              <Border Classes="pill demo" IsVisible="{Binding IsDemo}"><TextBlock Text="Demo" /></Border>
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+
+      <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40" Margin="0,22,0,0"
+              Command="{Binding UnlockWithDeviceCommand}" IsVisible="{Binding ShowDevice}" IsEnabled="{Binding !IsBusy}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:BpIcon Data="{StaticResource Icon.Hello}" Size="16" />
+          <TextBlock Text="Unlock with Windows Hello" />
+        </StackPanel>
+      </Button>
+
+      <TextBox x:Name="PasswordInput" Text="{Binding Password}" PasswordChar="•" PlaceholderText="Password" Margin="0,14,0,0"
+               IsEnabled="{Binding !IsBusy}" />
+      <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="36" Margin="0,10,0,0"
+              Command="{Binding UnlockCommand}" IsDefault="True" IsEnabled="{Binding !IsBusy}">
+        <Panel>
+          <TextBlock Text="Unlock with password" IsVisible="{Binding !IsBusy}" />
+          <TextBlock Text="Unlocking…" IsVisible="{Binding IsBusy}" />
+        </Panel>
+      </Button>
+
+      <Border Classes="banner negative" Margin="0,14,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+      </Border>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="18" Margin="0,22,0,0">
+        <Button Classes="link" Content="Forgot password?" Command="{Binding UseRecoveryKeyCommand}" />
+        <Button Classes="link" Content="New workspace" Command="{Binding CreateNewCommand}" />
+        <Button Classes="link" Content="Demo" Command="{Binding OpenDemoCommand}" />
+        <Button Classes="link" Content="Restore backup" Command="{Binding RestoreBackupCommand}" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock Grid.Row="2" Classes="caption" Text="{Binding CreatorLine}" HorizontalAlignment="Center" Margin="0,0,0,16" />
+  </Grid>
+</UserControl>

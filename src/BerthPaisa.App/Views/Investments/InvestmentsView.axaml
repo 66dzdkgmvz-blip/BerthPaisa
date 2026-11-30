@@ -1,0 +1,244 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Investments"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Investments.InvestmentsView"
+             x:DataType="vm:InvestmentsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1180">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Investments" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Border Classes="segments">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Classes="segment" GroupName="inv-tab" Content="Holdings" Command="{Binding ShowTabCommand}" CommandParameter="holdings"
+                           IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=holdings, Mode=OneWay}" />
+              <RadioButton Classes="segment" GroupName="inv-tab" Content="Activity" Command="{Binding ShowTabCommand}" CommandParameter="activity"
+                           IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=activity, Mode=OneWay}" />
+              <RadioButton Classes="segment" GroupName="inv-tab" Content="Allocation" Command="{Binding ShowTabCommand}" CommandParameter="allocation"
+                           IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=allocation, Mode=OneWay}" />
+              <RadioButton Classes="segment" GroupName="inv-tab" Content="Prices &amp; watchlist" Command="{Binding ShowTabCommand}" CommandParameter="prices"
+                           IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=prices, Mode=OneWay}" />
+            </StackPanel>
+          </Border>
+          <Button Classes="accent" Content="Record activity…" Command="{Binding AddTransactionCommand}" IsVisible="{Binding !IsEmpty}" />
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="card" IsVisible="{Binding IsEmpty}" Padding="32">
+        <StackPanel HorizontalAlignment="Center" Spacing="10" MaxWidth="480">
+          <c:BpIcon Data="{StaticResource Icon.Investments}" Size="36" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Center" />
+          <TextBlock Classes="title" HorizontalAlignment="Center" Text="No investment accounts yet" />
+          <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="Add a brokerage or retirement account in Accounts, then record buys, sales, dividends and contributions here. BerthPaisa never connects to a brokerage or places trades." />
+          <Button Classes="accent" Content="Add an investment account" HorizontalAlignment="Center" Command="{Binding AddAccountCommand}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Summary -->
+      <Grid ColumnDefinitions="*,16,*,16,*,16,*" IsVisible="{Binding !IsEmpty}">
+        <Border Classes="card"><StackPanel><TextBlock Classes="overline" Text="TOTAL VALUE" /><TextBlock Classes="figure-sm" Text="{Binding TotalValue, Converter={x:Static c:Fmt.MoneyConverter}}" /></StackPanel></Border>
+        <Border Grid.Column="2" Classes="card"><StackPanel><TextBlock Classes="overline" Text="UNINVESTED CASH" /><TextBlock Classes="figure-sm" Text="{Binding TotalCash, Converter={x:Static c:Fmt.MoneyConverter}}" /></StackPanel></Border>
+        <Border Grid.Column="4" Classes="card"><StackPanel><TextBlock Classes="overline" Text="UNREALIZED GAIN" /><TextBlock Classes="figure-sm" Text="{Binding TotalGain, Converter={x:Static c:Fmt.NullableMoneyConverter}}" /></StackPanel></Border>
+        <Border Grid.Column="6" Classes="card"><StackPanel><TextBlock Classes="overline" Text="DIVIDENDS &amp; INTEREST" /><TextBlock Classes="figure-sm" Text="{Binding Dividends, Converter={x:Static c:Fmt.MoneyConverter}}" /></StackPanel></Border>
+      </Grid>
+
+      <!-- ===================== Holdings ===================== -->
+      <StackPanel Spacing="16" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=holdings}">
+        <ItemsControl ItemsSource="{Binding Portfolios}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PortfolioRowVm">
+              <Border Classes="card" Margin="0,0,0,10">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                      <TextBlock Classes="headline" Text="{Binding Name}" />
+                      <TextBlock Classes="caption" Text="{Binding Detail}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                      <TextBlock Classes="figure-sm" HorizontalAlignment="Right" Text="{Binding Total, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                      <TextBlock Classes="caption" HorizontalAlignment="Right">
+                        <Run Text="{Binding HoldingsValue, Converter={x:Static c:Fmt.MoneyConverter}}" /><Run Text=" holdings · " /><Run Text="{Binding Cash, Converter={x:Static c:Fmt.MoneyConverter}}" /><Run Text=" cash" />
+                      </TextBlock>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="secondary"><Run Text="{Binding GainText}" /><Run Text=" · " /><Run Text="{Binding MwrText}" /><Run Text=" · " /><Run Text="{Binding TwrText}" /></TextBlock>
+                  <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding ReturnNotes}" />
+                  <Border Classes="banner" IsVisible="{Binding HasUnpriced}"><TextBlock TextWrapping="Wrap" Text="{Binding UnpricedText}" /></Border>
+                  <Border Classes="banner warning" IsVisible="{Binding HasProblems}"><TextBlock TextWrapping="Wrap" Text="{Binding Problems}" /></Border>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Classes="card flush" IsVisible="{Binding Holdings.Count, Converter={x:Static c:Fmt.CountNotZero}}">
+          <StackPanel>
+            <TextBlock Classes="headline" Text="Holdings" Margin="18,14,18,8" />
+            <Grid ColumnDefinitions="2*,*,*,*,*,1.3*,110" Margin="18,0,18,6">
+              <TextBlock Classes="overline" Text="SECURITY" />
+              <TextBlock Grid.Column="1" Classes="overline" Text="SHARES" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Classes="overline" Text="AVG COST" TextAlignment="Right" />
+              <TextBlock Grid.Column="3" Classes="overline" Text="PRICE" TextAlignment="Right" />
+              <TextBlock Grid.Column="4" Classes="overline" Text="VALUE" TextAlignment="Right" />
+              <TextBlock Grid.Column="5" Classes="overline" Text="GAIN" TextAlignment="Right" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Holdings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HoldingRowVm">
+                  <Grid ColumnDefinitions="2*,*,*,*,*,1.3*,110" Margin="18,6">
+                    <StackPanel>
+                      <TextBlock FontWeight="SemiBold"><Run Text="{Binding Symbol}" /><Run Text="  " /><Run Classes="secondary" Text="{Binding Name}" FontWeight="Normal" /></TextBlock>
+                      <TextBlock Classes="caption" Text="{Binding AccountName}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Classes="num" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Quantity}" />
+                    <TextBlock Grid.Column="2" Classes="num" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding AverageCost}" />
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                      <TextBlock Classes="num" TextAlignment="Right" Text="{Binding PriceText}" />
+                      <TextBlock Classes="caption" TextAlignment="Right" Text="{Binding PriceSource}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="4" Classes="num" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Value, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                    <TextBlock Grid.Column="5" Classes="num" Classes.negative="{Binding IsLoss}" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding GainText}" />
+                    <Button Grid.Column="6" Classes="ghost" HorizontalAlignment="Right" Content="Set price…" VerticalAlignment="Center"
+                            Command="{Binding $parent[ItemsControl].((vm:InvestmentsViewModel)DataContext).SetHoldingPriceCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="caption" Margin="18,6,18,14" TextWrapping="Wrap"
+                       Text="Holdings without a price are shown at cost, never at a guessed price. Returns: money-weighted (XIRR) reflects when you added money; time-weighted ignores contribution timing and needs a price on every contribution date." />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding !IsEmpty}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="headline" Text="Realized gains" />
+            <Grid ColumnDefinitions="*,*,*">
+              <TextBlock Classes="overline" Text="PERIOD" />
+              <TextBlock Grid.Column="1" Classes="overline" Text="SHORT-TERM" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Classes="overline" Text="LONG-TERM" TextAlignment="Right" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Realized}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RealizedRowVm">
+                  <Grid ColumnDefinitions="*,*,*" Margin="0,3">
+                    <TextBlock Text="{Binding Label}" />
+                    <TextBlock Grid.Column="1" Classes="num" TextAlignment="Right" Text="{Binding ShortTerm, Converter={x:Static c:Fmt.MoneySignedConverter}}" />
+                    <TextBlock Grid.Column="2" Classes="num" TextAlignment="Right" Text="{Binding LongTerm, Converter={x:Static c:Fmt.MoneySignedConverter}}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Long-term means held more than one year. Lots are matched first-in, first-out. For your records only; your broker's 1099-B is the tax document." />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- ===================== Activity ===================== -->
+      <Border Classes="card flush" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=activity}">
+        <StackPanel>
+          <TextBlock Classes="headline" Text="Investment activity" Margin="18,14,18,8" />
+          <TextBlock Classes="secondary" Margin="18,0,18,10" IsVisible="{Binding Activity.Count, Converter={x:Static c:Fmt.CountZero}}" Text="Nothing recorded yet. Use “Record activity…” to add a purchase, sale, dividend or contribution." />
+          <ItemsControl ItemsSource="{Binding Activity}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InvestmentTxnRowVm">
+                <Grid ColumnDefinitions="90,*,*,130,Auto" Margin="18,6">
+                  <TextBlock Classes="secondary" VerticalAlignment="Center" Text="{Binding Date}" />
+                  <StackPanel Grid.Column="1">
+                    <TextBlock FontWeight="SemiBold"><Run Text="{Binding Type}" /><Run Text=" " /><Run Text="{Binding SecurityLabel}" /></TextBlock>
+                    <TextBlock Classes="caption" Text="{Binding AccountName}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="secondary" VerticalAlignment="Center" Text="{Binding Detail}" />
+                  <TextBlock Grid.Column="3" Classes="num" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding CashEffect, Converter={x:Static c:Fmt.MoneySignedConverter}}" />
+                  <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Margin="10,0,0,0">
+                    <Button Classes="ghost" Content="Edit" Command="{Binding $parent[ItemsControl].((vm:InvestmentsViewModel)DataContext).EditTransactionCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="ghost" Content="Delete" Command="{Binding $parent[ItemsControl].((vm:InvestmentsViewModel)DataContext).DeleteTransactionCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="caption" Margin="18,6,18,14" TextWrapping="Wrap" Text="Cash effect is the change to the account's uninvested cash. Transfers into the account from your other accounts are recorded in Transactions." />
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Allocation ===================== -->
+      <Border Classes="card" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=allocation}">
+        <Grid ColumnDefinitions="200,24,*">
+          <c:DonutChart Slices="{Binding AllocationSlices}" Width="180" Height="180" CenterText="{Binding TotalValue, Converter={x:Static c:Fmt.MoneyWholeConverter}}" CenterCaption="total" />
+          <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Classes="headline" Text="Allocation by asset class" />
+            <ItemsControl ItemsSource="{Binding Allocation}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AllocationRowVm">
+                  <Grid ColumnDefinitions="16,*,120,70" Margin="0,3">
+                    <Ellipse Width="10" Height="10" Fill="{Binding BrushKey, Converter={x:Static c:ResourceLookupConverter.Instance}}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Label}" />
+                    <TextBlock Grid.Column="2" Classes="num" TextAlignment="Right" Text="{Binding Value, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                    <TextBlock Grid.Column="3" Classes="num secondary" TextAlignment="Right" Text="{Binding ShareText}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Holdings without a price are included at cost. Set a security's asset class in Prices &amp; watchlist." />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- ===================== Prices & watchlist ===================== -->
+      <StackPanel Spacing="16" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=prices}">
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Classes="headline" Text="Market prices" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="700">
+                  <Run Text="Optional delayed end-of-day quotes from " /><Run Text="{Binding ProviderName}" /><Run Text=". When downloads are on, only ticker symbols are sent; nothing about your holdings, quantities or accounts. Quotes may be delayed or missing; prices you enter always win." />
+                </TextBlock>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <ToggleButton IsChecked="{Binding MarketPricesEnabled, Mode=OneWay}" Command="{Binding ToggleMarketPricesCommand}" ToolTip.Tip="Turn quote downloads on or off">
+                  <Panel>
+                    <TextBlock Text="Downloads: On" IsVisible="{Binding MarketPricesEnabled}" />
+                    <TextBlock Text="Downloads: Off" IsVisible="{Binding !MarketPricesEnabled}" />
+                  </Panel>
+                </ToggleButton>
+                <Button Content="Refresh now" Command="{Binding RefreshPricesCommand}" />
+                <Button Content="Add security…" Command="{Binding AddSecurityCommand}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="caption" Text="{Binding PriceStatus}" TextWrapping="Wrap" IsVisible="{Binding PriceStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card flush">
+          <StackPanel>
+            <TextBlock Classes="secondary" Margin="18,14" IsVisible="{Binding Watchlist.Count, Converter={x:Static c:Fmt.CountZero}}" Text="Securities you hold or watch appear here." />
+            <ItemsControl ItemsSource="{Binding Watchlist}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:WatchRowVm">
+                  <Grid ColumnDefinitions="100,*,120,*,Auto" Margin="18,8">
+                    <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Symbol}" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Classes="caption" Text="{Binding Class}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Classes="num" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding PriceText}" />
+                    <TextBlock Grid.Column="3" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding PriceSource}" />
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4">
+                      <Button Classes="ghost" Content="Set price…" Command="{Binding $parent[ItemsControl].((vm:InvestmentsViewModel)DataContext).SetWatchPriceCommand}" CommandParameter="{Binding}" />
+                      <Button Classes="ghost" Content="Edit" Command="{Binding $parent[ItemsControl].((vm:InvestmentsViewModel)DataContext).EditSecurityCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

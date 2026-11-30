@@ -1,0 +1,25 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Settings"
+             xmlns:d="using:BerthPaisa.Infrastructure.Diagnostics"
+             x:Class="BerthPaisa.App.Views.Settings.DiagnosticsPreviewDialogView"
+             x:DataType="vm:DiagnosticsPreviewDialog">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding Explanation}" />
+    <Grid ColumnDefinitions="200,12,*" Height="360">
+      <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate><DataTemplate x:DataType="d:DiagnosticsEntry"><TextBlock Text="{Binding Name}" /></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <Border Grid.Column="2" Classes="banner" Padding="0">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+          <SelectableTextBlock Text="{Binding Selected.Content}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" Margin="10" />
+        </ScrollViewer>
+      </Border>
+    </Grid>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Save to a file…" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

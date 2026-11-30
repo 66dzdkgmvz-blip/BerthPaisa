@@ -1,0 +1,298 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Debt"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Debt.LoansView"
+             x:DataType="vm:LoansViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1180">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Loans &amp; Financing" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="segments" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Classes="segment" GroupName="loan-tab" Content="Your loans" Command="{Binding ShowTabCommand}" CommandParameter="loans"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=loans, Mode=OneWay}" />
+            <RadioButton Classes="segment" GroupName="loan-tab" Content="Calculators" Command="{Binding ShowTabCommand}" CommandParameter="calc"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=calc, Mode=OneWay}" />
+            <RadioButton Classes="segment" GroupName="loan-tab" Content="Payoff plan" Command="{Binding ShowTabCommand}" CommandParameter="plan"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=plan, Mode=OneWay}" />
+            <RadioButton Classes="segment" GroupName="loan-tab" Content="Rate benchmarks" Command="{Binding ShowTabCommand}" CommandParameter="rates"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=rates, Mode=OneWay}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- ===================== Your loans ===================== -->
+      <StackPanel Spacing="16" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=loans}">
+        <Border Classes="card" IsVisible="{Binding IsEmpty}" Padding="32">
+          <StackPanel HorizontalAlignment="Center" Spacing="10" MaxWidth="460">
+            <c:BpIcon Data="{StaticResource Icon.Loans}" Size="36" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Center" />
+            <TextBlock Classes="title" HorizontalAlignment="Center" Text="No loans yet" />
+            <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap" Text="Add a mortgage, auto, student or personal loan in Accounts (enter the amount owed), then add its rate and term here. The calculators work without any loans." />
+            <Button Classes="accent" Content="Add a loan account" HorizontalAlignment="Center" Command="{Binding AddLoanCommand}" />
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="340,16,*" IsVisible="{Binding !IsEmpty}">
+          <StackPanel Spacing="10">
+            <Border Classes="card"><StackPanel><TextBlock Classes="overline" Text="TOTAL OWED ON LOANS" /><TextBlock Classes="figure-sm liability" Text="{Binding TotalOwed, Converter={x:Static c:Fmt.MoneyConverter}}" /></StackPanel></Border>
+            <ListBox Classes="rows" ItemsSource="{Binding Loans}" SelectedItem="{Binding Selected}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:LoanRowVm">
+                  <Border Classes="card" Padding="14" Margin="0,0,0,8">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Classes="num" Text="{Binding Owed, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                      </Grid>
+                      <TextBlock Classes="caption"><Run Text="{Binding Lender}" /><Run Text=" · " /><Run Text="{Binding AprText}" /><Run Text=" · " /><Run Text="{Binding PaymentText}" /></TextBlock>
+                      <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="5" MinHeight="5" Classes="positive" />
+                      <TextBlock Classes="caption" Text="{Binding PayoffText}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Spacing="16">
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Classes="headline" Text="{Binding Selected.Name}" />
+                    <TextBlock Classes="caption" Text="{Binding Selected.RemainingInterest}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button Content="Edit terms…" Command="{Binding EditTermsCommand}" />
+                    <Button Classes="accent" Content="Record payment…" Command="{Binding RecordPaymentCommand}" IsVisible="{Binding Selected.HasTerms}" />
+                  </StackPanel>
+                </Grid>
+                <Border Classes="banner" IsVisible="{Binding !Selected.HasTerms}">
+                  <TextBlock TextWrapping="Wrap" Text="Add this loan's APR, term and payment to see its amortization schedule, payoff date and remaining interest." />
+                </Border>
+                <c:LineChart Series="{Binding BalanceChart}" Height="200" />
+              </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,16,*">
+              <Border Classes="card">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="headline" Text="Pay extra" />
+                  <Grid ColumnDefinitions="*,8,*">
+                    <StackPanel><TextBlock Classes="label" Text="Extra each month" /><TextBox Classes="num" Text="{Binding ExtraMonthly}" /></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="One-time now" /><TextBox Classes="num" Text="{Binding ExtraLump}" /></StackPanel>
+                  </Grid>
+                  <Button Content="Simulate" Command="{Binding SimulateExtraCommand}" HorizontalAlignment="Left" />
+                  <TextBlock Text="{Binding ExtraResult}" TextWrapping="Wrap" Classes="secondary" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Classes="card">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="headline" Text="Refinance" />
+                  <Grid ColumnDefinitions="*,8,*,8,*">
+                    <StackPanel><TextBlock Classes="label" Text="New APR %" /><TextBox Classes="num" Text="{Binding RefiApr}" /></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Term (mo)" /><TextBox Classes="num" Text="{Binding RefiTerm}" /></StackPanel>
+                    <StackPanel Grid.Column="4"><TextBlock Classes="label" Text="Fees" /><TextBox Classes="num" Text="{Binding RefiFees}" /></StackPanel>
+                  </Grid>
+                  <CheckBox Content="Roll fees into the new loan" IsChecked="{Binding RefiRollFees}" />
+                  <Button Content="Compare" Command="{Binding CompareRefinanceCommand}" HorizontalAlignment="Left" />
+                  <TextBlock Text="{Binding RefiResult}" TextWrapping="Wrap" Classes="secondary" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <Border Classes="card flush" IsVisible="{Binding Schedule.Count, Converter={x:Static c:Fmt.CountNotZero}}">
+              <StackPanel>
+                <TextBlock Classes="headline" Text="Remaining schedule (estimate)" Margin="18,14,18,8" />
+                <Grid ColumnDefinitions="50,100,*,*,*,*" Margin="18,0,18,6">
+                  <TextBlock Classes="overline" Text="#" />
+                  <TextBlock Grid.Column="1" Classes="overline" Text="DATE" />
+                  <TextBlock Grid.Column="2" Classes="overline" Text="PAYMENT" TextAlignment="Right" />
+                  <TextBlock Grid.Column="3" Classes="overline" Text="INTEREST" TextAlignment="Right" />
+                  <TextBlock Grid.Column="4" Classes="overline" Text="PRINCIPAL" TextAlignment="Right" />
+                  <TextBlock Grid.Column="5" Classes="overline" Text="BALANCE" TextAlignment="Right" />
+                </Grid>
+                <ListBox Classes="rows" ItemsSource="{Binding Schedule}" MaxHeight="320">
+                  <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AmortRowVm">
+                      <Grid ColumnDefinitions="50,100,*,*,*,*" Margin="18,4">
+                        <TextBlock Classes="tertiary num" Text="{Binding Number}" />
+                        <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Date}" />
+                        <TextBlock Grid.Column="2" Classes="num" TextAlignment="Right" Text="{Binding Payment, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                        <TextBlock Grid.Column="3" Classes="num" TextAlignment="Right" Text="{Binding Interest, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                        <TextBlock Grid.Column="4" Classes="num" TextAlignment="Right" Text="{Binding Principal, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                        <TextBlock Grid.Column="5" Classes="num" TextAlignment="Right" Text="{Binding Balance, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Classes="caption" Margin="18,6,18,14" TextWrapping="Wrap" Text="Monthly interest = balance × APR ÷ 12, rounded to the cent. Lenders that accrue daily will differ by a few cents per payment." />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+
+      <!-- ===================== Calculators ===================== -->
+      <StackPanel Spacing="16" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=calc}">
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="headline" Text="Loan payment &amp; term comparison" />
+            <WrapPanel ItemSpacing="10" LineSpacing="8">
+              <StackPanel><TextBlock Classes="label" Text="Amount" /><TextBox Classes="num" Text="{Binding CalcPrincipal}" Width="140" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="APR %" /><TextBox Classes="num" Text="{Binding CalcApr}" Width="90" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="Term (months)" /><TextBox Classes="num" Text="{Binding CalcTerm}" Width="110" /></StackPanel>
+              <Button Classes="accent" Content="Calculate" Command="{Binding CalculateCommand}" VerticalAlignment="Bottom" />
+            </WrapPanel>
+            <TextBlock Text="{Binding CalcResult}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,*,*,*" Margin="0,6,0,0">
+              <TextBlock Classes="overline" Text="TERM" />
+              <TextBlock Grid.Column="1" Classes="overline" Text="PAYMENT" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Classes="overline" Text="TOTAL INTEREST" TextAlignment="Right" />
+              <TextBlock Grid.Column="3" Classes="overline" Text="TOTAL COST" TextAlignment="Right" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding TermOptions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TermRowVm">
+                  <Grid ColumnDefinitions="*,*,*,*" Margin="0,3">
+                    <TextBlock Text="{Binding Term}" />
+                    <TextBlock Grid.Column="1" Classes="num" TextAlignment="Right" Text="{Binding Payment, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                    <TextBlock Grid.Column="2" Classes="num" TextAlignment="Right" Text="{Binding TotalInterest, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                    <TextBlock Grid.Column="3" Classes="num" TextAlignment="Right" Text="{Binding TotalCost, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,16,*">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="headline" Text="How much can I afford?" />
+              <WrapPanel ItemSpacing="10" LineSpacing="8">
+                <StackPanel><TextBlock Classes="label" Text="Gross income / month" /><TextBox Classes="num" Text="{Binding AffIncome}" Width="140" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Debt-to-income limit %" /><TextBox Classes="num" Text="{Binding AffDti}" Width="120" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Existing debt / month" /><TextBox Classes="num" Text="{Binding AffDebts}" Width="140" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Your payment cap (optional)" /><TextBox Classes="num" Text="{Binding AffCap}" Width="150" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="APR %" /><TextBox Classes="num" Text="{Binding AffApr}" Width="90" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Term (months)" /><TextBox Classes="num" Text="{Binding AffTerm}" Width="110" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Down payment" /><TextBox Classes="num" Text="{Binding AffDown}" Width="120" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Taxes &amp; insurance / month" /><TextBox Classes="num" Text="{Binding AffCosts}" Width="150" /></StackPanel>
+              </WrapPanel>
+              <Button Classes="accent" Content="Estimate" Command="{Binding CalculateAffordabilityCommand}" HorizontalAlignment="Left" />
+              <TextBlock Text="{Binding AffHeadline}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding AffResult}">
+                <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="caption" Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="APR is pre-filled from the rate benchmarks tab (your value if you set one, otherwise the published average). A published average is not a personal offer." />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="headline" Text="Total cost of ownership" />
+              <WrapPanel ItemSpacing="10" LineSpacing="8">
+                <StackPanel><TextBlock Classes="label" Text="Price" /><TextBox Classes="num" Text="{Binding TcoPrice}" Width="130" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Down payment" /><TextBox Classes="num" Text="{Binding TcoDown}" Width="120" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Taxes &amp; fees" /><TextBox Classes="num" Text="{Binding TcoFees}" Width="110" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="APR %" /><TextBox Classes="num" Text="{Binding TcoApr}" Width="90" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Term (months)" /><TextBox Classes="num" Text="{Binding TcoTerm}" Width="110" /></StackPanel>
+                <StackPanel><TextBlock Classes="label" Text="Insurance, upkeep / month" /><TextBox Classes="num" Text="{Binding TcoMonthly}" Width="150" /></StackPanel>
+              </WrapPanel>
+              <Button Classes="accent" Content="Calculate" Command="{Binding CalculateOwnershipCommand}" HorizontalAlignment="Left" />
+              <TextBlock Text="{Binding TcoResult}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+
+      <!-- ===================== Payoff plan ===================== -->
+      <Border Classes="card" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=plan}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="headline" Text="Debt payoff plan (cards and loans)" />
+          <TextBlock Classes="caption" TextWrapping="Wrap"
+                     Text="Every debt gets its minimum. The rest goes to one target at a time: Avalanche targets the highest rate (least interest); Snowball targets the smallest balance (quick wins). When a debt is paid off, its payment rolls to the next one." />
+          <WrapPanel ItemSpacing="10" LineSpacing="8">
+            <StackPanel><TextBlock Classes="label" Text="Total for debts each month" /><TextBox Classes="num" Text="{Binding PlanBudget}" Width="160" /></StackPanel>
+            <StackPanel><TextBlock Classes="label" Text="Strategy" /><ComboBox ItemsSource="{Binding Strategies}" SelectedItem="{Binding PlanStrategy}" Width="150" /></StackPanel>
+            <Button Classes="accent" Content="Plan" Command="{Binding PlanPayoffCommand}" VerticalAlignment="Bottom" />
+          </WrapPanel>
+          <TextBlock Text="{Binding PlanSummary}" TextWrapping="Wrap" FontWeight="Medium" />
+          <c:LineChart Series="{Binding PlanChart}" Height="200" IsVisible="{Binding PlanChart.Count, Converter={x:Static c:Fmt.CountNotZero}}" />
+          <ItemsControl ItemsSource="{Binding PlanRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DebtPlanRowVm">
+                <Grid ColumnDefinitions="*,Auto,140" Margin="0,4">
+                  <TextBlock Text="{Binding Name}" />
+                  <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Payoff}" />
+                  <TextBlock Grid.Column="2" Classes="num" TextAlignment="Right" Text="{Binding Interest, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Benchmarks ===================== -->
+      <StackPanel Spacing="16" IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=rates}">
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Classes="headline" Text="Public rate benchmarks" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="700"
+                           Text="U.S. national averages from FRED (Federal Reserve Bank of St. Louis). When downloads are on, BerthPaisa sends only the public series name (for example MORTGAGE30US); nothing about you or your finances. Values are cached for offline use. Averages are not offers: your rate depends on your credit, the lender and the loan." />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <ToggleButton IsChecked="{Binding PublicDataEnabled, Mode=OneWay}" Command="{Binding TogglePublicDataCommand}" ToolTip.Tip="Turn public benchmark downloads on or off">
+                  <Panel>
+                    <TextBlock Text="Downloads: On" IsVisible="{Binding PublicDataEnabled}" />
+                    <TextBlock Text="Downloads: Off" IsVisible="{Binding !PublicDataEnabled}" />
+                  </Panel>
+                </ToggleButton>
+                <Button Content="Refresh now" Command="{Binding RefreshBenchmarksCommand}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="caption" Text="{Binding RefreshStatus}" TextWrapping="Wrap" IsVisible="{Binding RefreshStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Benchmarks}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:BenchmarkRowVm">
+              <Border Classes="card" Margin="0,0,0,10" Padding="16">
+                <Grid ColumnDefinitions="*,110,Auto">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <Border Classes="pill warning" IsVisible="{Binding IsStale}"><TextBlock Text="Stale" /></Border>
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="{Binding Status}" />
+                    <TextBlock Classes="caption" Text="{Binding Source}" TextWrapping="Wrap" />
+                    <TextBlock Classes="caption"><Run Text="Calculators use: " /><Run Text="{Binding EffectiveText}" FontWeight="SemiBold" /></TextBlock>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Classes="caption" Text="Published" HorizontalAlignment="Right" />
+                    <TextBlock Classes="figure-sm" Text="{Binding Published}" HorizontalAlignment="Right" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="caption" Text="Your rate (overrides the average)" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBox Classes="num" Text="{Binding OverrideText}" Width="90" PlaceholderText="—" />
+                      <Button Content="Save" Command="{Binding SaveCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

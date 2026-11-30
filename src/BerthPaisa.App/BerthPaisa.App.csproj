@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>BerthPaisa</AssemblyName>
+    <RootNamespace>BerthPaisa.App</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Windows builds target the Windows TFM (Windows Hello, DPAPI). Building on any other OS (the macOS CI runner) produces the
+         portable build, which unlocks with the password or recovery key only. Override with -p:BpPlatform=windows|portable. -->
+    <BpPlatform Condition="'$(BpPlatform)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">windows</BpPlatform>
+    <BpPlatform Condition="'$(BpPlatform)' == ''">portable</BpPlatform>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BpPlatform)' == 'windows'">
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\berthpaisa.ico</ApplicationIcon>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BpPlatform)' == 'portable'">
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>osx-arm64;osx-x64</RuntimeIdentifiers>
+    <NuGetLockFilePath>packages.portable.lock.json</NuGetLockFilePath>
+    <!-- Bundle id used in the macOS Info.plist (see build/macos). -->
+    <CFBundleIdentifier>com.vp.berthpaisa</CFBundleIdentifier>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- Required by the BSD/Apache notices of bundled components; installed next to BerthPaisa.exe. -->
+    <None Include="..\..\THIRD_PARTY_NOTICES.txt" Link="THIRD_PARTY_NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Native debug symbols shipped inside some packages (e.g. SkiaSharp) are not needed by users. -->
+  <Target Name="BpStripPublishedSymbols" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BerthPaisa.Infrastructure\BerthPaisa.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(BpPlatform)' == 'windows'">
+    <ProjectReference Include="..\BerthPaisa.Platform.Windows\BerthPaisa.Platform.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BerthPaisa.App.Tests" />
+  </ItemGroup>
+</Project>

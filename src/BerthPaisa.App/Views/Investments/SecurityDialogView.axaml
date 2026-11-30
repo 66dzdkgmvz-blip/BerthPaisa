@@ -1,0 +1,26 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Investments"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Investments.SecurityDialogView"
+             x:DataType="vm:SecurityDialog">
+  <StackPanel Spacing="12">
+    <Grid ColumnDefinitions="140,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Ticker (optional)" /><TextBox Text="{Binding Symbol}" PlaceholderText="VTI" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Name" /><TextBox Text="{Binding Name}" PlaceholderText="Total Stock Market ETF" /></StackPanel>
+    </Grid>
+    <StackPanel><TextBlock Classes="label" Text="Asset class" />
+      <ComboBox ItemsSource="{Binding AssetClasses}" SelectedItem="{Binding AssetClass}" HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static c:Fmt.EnumWords}}" x:CompileBindings="False" /></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
+    <CheckBox Content="Show on the watchlist" IsChecked="{Binding Watch}" />
+    <TextBlock Classes="caption" TextWrapping="Wrap" Text="A ticker is needed only for downloaded quotes. Funds without one (such as some 401(k) funds) can be priced by hand." />
+    <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

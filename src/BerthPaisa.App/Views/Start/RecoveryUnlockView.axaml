@@ -1,0 +1,83 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Start"
+             xmlns:ws="using:BerthPaisa.Application.Workspaces"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="BerthPaisa.App.Views.Start.RecoveryUnlockView"
+             x:DataType="vm:RecoveryUnlockViewModel">
+  <Grid RowDefinitions="40,*">
+    <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Width="520" HorizontalAlignment="Center" Margin="0,24,0,32">
+        <Button Classes="ghost" Command="{Binding BackCommand}" HorizontalAlignment="Left" Padding="6,4" Margin="-6,0,0,16">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <c:BpIcon Data="{StaticResource Icon.ChevronLeft}" Size="14" />
+            <TextBlock Text="Back to lock screen" />
+          </StackPanel>
+        </Button>
+        <TextBlock Classes="display" Text="Recovery" />
+        <TextBlock Classes="secondary" Margin="0,6,0,0">
+          <Run Text="Workspace:" /> <Run Text="{Binding Workspace.Name}" FontWeight="SemiBold" />
+        </TextBlock>
+
+        <Border Classes="banner warning" Margin="0,16,0,0" IsVisible="{Binding IntegrityProblem}">
+          <TextBlock TextWrapping="Wrap" Text="The workspace failed its integrity check when it was opened. Restore a recent checkpoint below, or restore a backup from Settings after unlocking another workspace." />
+        </Border>
+
+        <Border Classes="card" Margin="0,20,0,0">
+          <StackPanel>
+            <TextBlock Classes="headline" Text="Reset your password with the recovery key" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,14"
+                       Text="Enter the 32-character key you saved when the workspace was created. Dashes and spaces are optional." />
+            <TextBlock Classes="label" Text="Recovery key" />
+            <TextBox Text="{Binding RecoveryKey}" PlaceholderText="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" FontFamily="Cascadia Mono, Consolas, monospace" />
+            <Grid ColumnDefinitions="*,12,*" Margin="0,14,0,0">
+              <StackPanel>
+                <TextBlock Classes="label" Text="New password" />
+                <TextBox Text="{Binding NewPassword}" PasswordChar="•" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="Confirm new password" />
+                <TextBox Text="{Binding Confirm}" PasswordChar="•" />
+              </StackPanel>
+            </Grid>
+            <Button Classes="accent" Content="Reset password and unlock" Margin="0,16,0,0" Command="{Binding ResetPasswordCommand}" IsEnabled="{Binding !IsBusy}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Margin="0,16,0,0">
+          <StackPanel>
+            <TextBlock Classes="headline" Text="Restore a local checkpoint" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,12"
+                       Text="Checkpoints are verified encrypted copies taken before upgrades, imports and restores, or when you create one. The current database is moved to quarantine, never deleted." />
+            <ListBox Classes="rows" ItemsSource="{Binding Checkpoints}" SelectedItem="{Binding SelectedCheckpoint}" MaxHeight="220">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="ws:RecoveryCheckpoint">
+                  <Grid ColumnDefinitions="*,Auto" Margin="10,8">
+                    <StackPanel>
+                      <TextBlock Text="{Binding CreatedUtc, StringFormat='{}{0:MMM d, yyyy h:mm tt} UTC'}" FontWeight="Medium" />
+                      <TextBlock Classes="caption" Text="{Binding Reason}" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Classes="pill positive" IsVisible="{Binding Verified}" VerticalAlignment="Center"><TextBlock Text="Verified" /></Border>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Classes="caption" Text="No checkpoints exist for this workspace yet." Margin="0,4,0,0"
+                       IsVisible="{Binding !Checkpoints.Count}" />
+            <CheckBox Content="Use my password instead of the recovery key" IsChecked="{Binding UsePassword}" Margin="0,12,0,0" />
+            <Button Content="Restore selected checkpoint" Margin="0,10,0,0" Command="{Binding RestoreCheckpointCommand}" IsEnabled="{Binding !IsBusy}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="Enter the password or recovery key in the field above; it is used only to unlock the checkpoint." />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="banner negative" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

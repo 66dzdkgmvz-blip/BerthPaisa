@@ -1,0 +1,83 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Debt"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Debt.OfferComparisonDialogView"
+             x:DataType="vm:OfferComparisonDialog">
+  <ScrollViewer MaxHeight="640">
+    <StackPanel Spacing="12" Margin="0,0,8,0">
+      <TextBlock Classes="secondary" TextWrapping="Wrap"
+                 Text="Enter the offers you're considering. Spending is pre-filled from your last 12 months (your own share) and can be changed. All results are estimates based on your assumptions; issuer caps, exclusions and terms are not modelled." />
+      <Grid ColumnDefinitions="260,20,*">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="headline" Text="Annual spending" />
+          <ItemsControl ItemsSource="{Binding Spending}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SpendRowVm">
+                <Grid ColumnDefinitions="*,6,90" Margin="0,0,0,4">
+                  <TextBox Text="{Binding Category}" />
+                  <TextBox Grid.Column="2" Classes="num" Text="{Binding Amount}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="headline" Text="Offers" />
+            <Button Grid.Column="1" Classes="link" Content="+ Add offer" Command="{Binding AddOfferCommand}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Offers}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:OfferRowVm">
+                <Border Classes="well" Margin="0,0,0,8">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,6,110,6,80">
+                      <TextBox Text="{Binding Name}" />
+                      <ComboBox Grid.Column="2" ItemsSource="{Binding $parent[UserControl].((vm:OfferComparisonDialog)DataContext).RewardKinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" />
+                      <TextBox Grid.Column="4" Classes="num" Text="{Binding Fee}" ToolTip.Tip="Annual fee" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,6,*,6,*,6,*">
+                      <TextBox Classes="num" Text="{Binding BaseRate}" ToolTip.Tip="Base rate: points per $ or cash-back %" PlaceholderText="Base" />
+                      <TextBox Grid.Column="2" Classes="num" Text="{Binding PointValue}" ToolTip.Tip="Value per point in cents" PlaceholderText="¢/pt" />
+                      <TextBox Grid.Column="4" Classes="num" Text="{Binding Credits}" ToolTip.Tip="Credits you'd really use per year" PlaceholderText="Credits" />
+                      <TextBox Grid.Column="6" Classes="num" Text="{Binding Bonus}" ToolTip.Tip="First-year bonus value" PlaceholderText="Bonus" />
+                    </Grid>
+                    <TextBox Text="{Binding Rules}" PlaceholderText="Category bonuses, e.g. Dining=3, Groceries=2" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Grid>
+      <Button Classes="accent" Content="Compare" Command="{Binding CalculateCommand}" HorizontalAlignment="Left" />
+      <TextBlock Classes="error" Text="{Binding Error}" />
+      <ItemsControl ItemsSource="{Binding Results}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:OfferResultVm">
+            <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,1,0,0" Padding="0,8">
+              <StackPanel Spacing="2">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Classes="num" FontWeight="SemiBold">
+                    <Run Text="≈ " /><Run Text="{Binding NetAnnual, Converter={x:Static c:Fmt.MoneySignedConverter}}" /><Run Text="/yr" />
+                  </TextBlock>
+                </Grid>
+                <TextBlock Classes="caption">
+                  <Run Text="Rewards " /><Run Text="{Binding Rewards, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                  <Run Text=" + credits " /><Run Text="{Binding Credits, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                  <Run Text=" − fee " /><Run Text="{Binding Fee, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                  <Run Text=" · first year ≈ " /><Run Text="{Binding NetFirstYear, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                </TextBlock>
+                <TextBlock Classes="caption" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" Text="{Binding Details}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button Content="Done" HorizontalAlignment="Right" Command="{Binding DoneCommand}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

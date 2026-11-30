@@ -1,0 +1,29 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Goals"
+             x:Class="BerthPaisa.App.Views.Goals.ContributionDialogView"
+             x:DataType="vm:ContributionDialog">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Records money you set aside for this goal. It's a record only; no money is moved between accounts." />
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel>
+        <TextBlock Classes="label" Text="Amount" />
+        <TextBox Classes="num" Text="{Binding AmountText}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Classes="label" Text="Date" />
+        <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </Grid>
+    <StackPanel>
+      <TextBlock Classes="label" Text="Note (optional)" />
+      <TextBox Text="{Binding Note}" />
+    </StackPanel>
+    <TextBlock Classes="error" Text="{Binding Error}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Record" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

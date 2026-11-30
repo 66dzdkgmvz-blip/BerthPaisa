@@ -1,0 +1,244 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.CashFlow"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.CashFlow.CashFlowView"
+             x:DataType="vm:CashFlowViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1180">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Bills &amp; Cash Flow" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="accent" Command="{Binding AddScheduleCommand}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Plus}" Size="14" /><TextBlock Text="Add bill or income" /></StackPanel>
+        </Button>
+      </Grid>
+
+      <!-- Safe to spend -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="overline" Text="SAFE TO SPEND" />
+              <TextBlock Classes="figure" Text="{Binding SafeHeadline, Converter={x:Static c:Fmt.MoneyConverter}}" />
+              <TextBlock Classes="caption">
+                <Run Text="About " /><Run Text="{Binding PerDay, Converter={x:Static c:Fmt.MoneyConverter}}" /><Run Text=" a day · " /><Run Text="{Binding SafePeriod}" />
+              </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="2">
+              <TextBlock Classes="caption" HorizontalAlignment="Right" Text="Cash balance (not the same as safe to spend)" />
+              <TextBlock Classes="figure-sm" HorizontalAlignment="Right" Text="{Binding CashAvailable, Converter={x:Static c:Fmt.MoneyConverter}}" />
+              <TextBlock Classes="caption" HorizontalAlignment="Right" IsVisible="{Binding SafeBudgetLimited, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Run Text="Limited by budget: " /><Run Text="{Binding SafeBudgetLimited, Converter={x:Static c:Fmt.NullableMoneyConverter}}" />
+              </TextBlock>
+            </StackPanel>
+          </Grid>
+          <Button Classes="link" Command="{Binding ToggleBreakdownCommand}" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <c:BpIcon Data="{StaticResource Icon.Calculator}" Size="13" />
+              <TextBlock Text="How this is calculated" FontSize="12" />
+            </StackPanel>
+          </Button>
+          <StackPanel Spacing="6" IsVisible="{Binding ShowBreakdown}">
+            <ItemsControl ItemsSource="{Binding SafeLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SafeLineVm">
+                  <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,1,0,0" Padding="0,7">
+                    <StackPanel Spacing="2">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+                        <TextBlock Grid.Column="1" Classes="num" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneySignedConverter}}" />
+                      </Grid>
+                      <TextBlock Classes="caption" Text="{Binding Explanation}" TextWrapping="Wrap" />
+                      <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding HasItems}" Margin="12,2,0,0">
+                        <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="caption" Text="{Binding}" /></DataTemplate></ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border BorderBrush="{DynamicResource Bp.Border.Strong}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Safe to spend (cash-based)" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Classes="num" FontWeight="SemiBold" Text="{Binding SafeCashBased, Converter={x:Static c:Fmt.MoneyConverter}}" />
+              </Grid>
+            </Border>
+            <Border Classes="well">
+              <StackPanel Spacing="3">
+                <TextBlock Classes="overline" Text="ASSUMPTIONS" />
+                <ItemsControl ItemsSource="{Binding Assumptions}">
+                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="caption" Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                  <TextBlock Classes="caption" Text="Buffer to keep untouched" VerticalAlignment="Center" />
+                  <TextBox Classes="num" Text="{Binding BufferText}" Width="100" />
+                  <Button Content="Apply" Command="{Binding SaveBufferCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Forecast -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Classes="headline" Text="Projected cash balance" />
+              <TextBlock Classes="caption" Text="From today's balances plus scheduled income, bills and transfers. Unscheduled spending is not assumed. Dashed lines are projections, not guarantees." TextWrapping="Wrap" />
+            </StackPanel>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Horizons}" SelectedItem="{Binding Horizon}" VerticalAlignment="Top">
+              <ComboBox.ItemTemplate><DataTemplate x:DataType="x:Int32"><TextBlock Text="{Binding StringFormat='{}{0} days'}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Border Classes="banner warning" IsVisible="{Binding LowBalanceWarning, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:BpIcon Data="{StaticResource Icon.Warning}" Size="14" Foreground="{DynamicResource Bp.Warning}" />
+              <TextBlock Text="{Binding LowBalanceWarning}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <c:LineChart Series="{Binding ForecastSeries}" Threshold="{Binding Threshold}" ThresholdLabel="Low-balance level" Height="230" />
+          <TextBlock Classes="caption">
+            <Run Text="Lowest " /><Run Text="{Binding ForecastLow, Converter={x:Static c:Fmt.MoneyConverter}}" FontWeight="SemiBold" />
+            <Run Text=" on " /><Run Text="{Binding ForecastLowDate}" />
+            <Run Text=" · end of period " /><Run Text="{Binding ForecastEnd, Converter={x:Static c:Fmt.MoneyConverter}}" FontWeight="SemiBold" />
+          </TextBlock>
+
+          <Border Classes="well" IsVisible="{Binding HasSchedules}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="overline" Text="WHAT IF…" />
+              <WrapPanel ItemSpacing="10" LineSpacing="8">
+                <StackPanel>
+                  <TextBlock Classes="label" Text="Scheduled item" />
+                  <ComboBox ItemsSource="{Binding Schedules}" SelectedItem="{Binding WhatIfSchedule}" MinWidth="200">
+                    <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ScheduleVm"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="Move by (days)" />
+                  <TextBox Classes="num" Text="{Binding WhatIfShiftDays}" Width="110" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="New amount (optional)" />
+                  <TextBox Classes="num" Text="{Binding WhatIfAmount}" Width="140" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="Extra monthly savings" />
+                  <TextBox Classes="num" Text="{Binding WhatIfExtraSavings}" Width="140" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
+                  <Button Classes="accent" Content="Compare" Command="{Binding RunWhatIfCommand}" />
+                  <Button Content="Reset" Command="{Binding ResetWhatIfCommand}" />
+                </StackPanel>
+              </WrapPanel>
+              <TextBlock Text="{Binding WhatIfResult}" TextWrapping="Wrap" IsVisible="{Binding WhatIfResult, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,16,*">
+        <!-- Upcoming -->
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="headline" Text="Next 30 days" />
+            <TextBlock Classes="caption" Text="Nothing scheduled. Add your bills, paydays and card payments to see what's coming." TextWrapping="Wrap"
+                       IsVisible="{Binding Upcoming.Count, Converter={x:Static c:Fmt.CountZero}}" />
+            <ItemsControl ItemsSource="{Binding Upcoming}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:OccurrenceVm">
+                  <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,1,0,0" Padding="0,8">
+                    <Grid ColumnDefinitions="56,*,Auto">
+                      <TextBlock Classes="secondary num" Text="{Binding Date}" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                          <Border Classes="pill negative" IsVisible="{Binding IsOverdue}"><TextBlock Text="Overdue" /></Border>
+                          <Border Classes="pill positive" IsVisible="{Binding IsDone}"><TextBlock Text="{Binding StateLabel}" /></Border>
+                        </StackPanel>
+                        <TextBlock Classes="caption">
+                          <Run Text="{Binding KindLabel}" /><Run Text=" · " /><Run Text="{Binding AccountName}" />
+                        </TextBlock>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                        <TextBlock Classes="num" HorizontalAlignment="Right" FontWeight="Medium" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneySignedConverter}}" Classes.positive="{Binding IsInflow}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                          <Button Classes="ghost" FontSize="12" Content="Record…" IsVisible="{Binding IsOpen}"
+                                  Command="{Binding $parent[ItemsControl].((vm:CashFlowViewModel)DataContext).RecordPaymentCommand}" CommandParameter="{Binding}" />
+                          <Button Classes="ghost" FontSize="12" Content="Skip" IsVisible="{Binding IsOpen}"
+                                  Command="{Binding $parent[ItemsControl].((vm:CashFlowViewModel)DataContext).SkipCommand}" CommandParameter="{Binding}" />
+                          <Button Classes="ghost" FontSize="12" Content="Undo" IsVisible="{Binding IsDone}"
+                                  Command="{Binding $parent[ItemsControl].((vm:CashFlowViewModel)DataContext).UndoResolutionCommand}" CommandParameter="{Binding}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Monthly flow -->
+        <Border Grid.Column="2" Classes="card">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="headline" Text="Income and spending" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="5"><Ellipse Width="8" Height="8" Fill="{DynamicResource Bp.Positive}" /><TextBlock Classes="caption" Text="Income" /></StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5"><Ellipse Width="8" Height="8" Fill="{DynamicResource Bp.Chart.2}" /><TextBlock Classes="caption" Text="Spending" /></StackPanel>
+              </StackPanel>
+            </Grid>
+            <c:BarChart Groups="{Binding MonthlyFlow}" Height="220" SeriesBrushes="{x:Static c:ChartPresets.IncomeVsSpending}" SeriesNames="{x:Static c:ChartPresets.IncomeVsSpendingNames}" />
+            <TextBlock Classes="caption" Text="Actual records. Transfers and card payments are excluded; spending is your personal share." TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Schedules -->
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="headline" Text="Scheduled items" />
+            <TextBlock Grid.Column="1" Classes="caption">
+              <Run Text="Monthly income ≈ " /><Run Text="{Binding MonthlyIncome, Converter={x:Static c:Fmt.MoneyWholeConverter}}" />
+              <Run Text=" · outflows ≈ " /><Run Text="{Binding MonthlyBills, Converter={x:Static c:Fmt.MoneyWholeConverter}}" />
+            </TextBlock>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Schedules}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ScheduleVm">
+                <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,1,0,0" Padding="0,8">
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                      <TextBlock Classes="caption"><Run Text="{Binding Rule}" /><Run Text=" · " /><Run Text="{Binding Accounts}" /><Run Text=" · " /><Run Text="{Binding Kind}" /></TextBlock>
+                      <TextBlock Classes="caption" Text="{Binding Next}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Classes="num" VerticalAlignment="Center" Margin="12,0" FontWeight="Medium"
+                               Text="{Binding Amount, Converter={x:Static c:Fmt.MoneySignedConverter}}" Classes.positive="{Binding IsInflow}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button Classes="icon" AutomationProperties.Name="Edit" ToolTip.Tip="Edit"
+                              Command="{Binding $parent[ItemsControl].((vm:CashFlowViewModel)DataContext).EditScheduleCommand}" CommandParameter="{Binding}">
+                        <c:BpIcon Data="{StaticResource Icon.Edit}" Size="15" />
+                      </Button>
+                      <Button Classes="icon" AutomationProperties.Name="Delete" ToolTip.Tip="Delete"
+                              Command="{Binding $parent[ItemsControl].((vm:CashFlowViewModel)DataContext).DeleteScheduleCommand}" CommandParameter="{Binding}">
+                        <c:BpIcon Data="{StaticResource Icon.Trash}" Size="15" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

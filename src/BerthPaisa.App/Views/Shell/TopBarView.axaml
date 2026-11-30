@@ -1,0 +1,70 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Shell"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             xmlns:n="using:BerthPaisa.Application.Notifications"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="BerthPaisa.App.Views.Shell.TopBarView"
+             x:DataType="vm:TopBarViewModel">
+  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" chrome:WindowDecorationProperties.ElementRole="User">
+    <Grid Width="260">
+      <TextBox x:Name="SearchBox" Classes="search" Text="{Binding SearchText}" PlaceholderText="Search transactions · Ctrl+K for everything" Padding="30,5,10,5" MinHeight="30">
+        <TextBox.KeyBindings>
+          <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
+        </TextBox.KeyBindings>
+      </TextBox>
+      <c:BpIcon Data="{StaticResource Icon.Search}" Size="14" Foreground="{DynamicResource Bp.Text.Tertiary}" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False" />
+    </Grid>
+    <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" IsVisible="{Binding ShowProfiles}" MinWidth="170" MinHeight="30"
+              ToolTip.Tip="Choose which profile you're looking at" AutomationProperties.Name="Profile">
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:ProfileOption">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:BpIcon Data="{StaticResource Icon.User}" Size="14" />
+            <TextBlock Text="{Binding Name}" />
+          </StackPanel>
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+    <Button x:Name="BellButton" Classes="icon" ToolTip.Tip="Notifications" AutomationProperties.Name="{Binding NotificationsLabel}">
+      <Panel>
+        <c:BpIcon Data="{StaticResource Icon.Bell}" Size="16" />
+        <Border Background="{DynamicResource Bp.Negative}" CornerRadius="7" MinWidth="14" Height="14" Padding="3,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Margin="0,-6,-8,0" IsVisible="{Binding HasNotifications}">
+          <TextBlock Text="{Binding NotificationBadge}" FontSize="9" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
+        </Border>
+      </Panel>
+      <Button.Flyout>
+        <Flyout Placement="BottomEdgeAlignedRight">
+          <StackPanel Width="380" Spacing="6" Margin="4">
+            <TextBlock Classes="headline" Text="Notifications" />
+            <TextBlock Classes="secondary" Text="You're all caught up." IsVisible="{Binding !HasNotifications}" />
+            <ScrollViewer MaxHeight="420">
+              <ItemsControl ItemsSource="{Binding Notifications}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:AppNotification">
+                    <Border Classes="card" Padding="12" Margin="0,0,0,6">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Classes="caption" Text="{Binding Detail}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                          <Button Classes="ghost" Content="Open" Command="{Binding $parent[ItemsControl].((vm:TopBarViewModel)DataContext).OpenNotificationCommand}" CommandParameter="{Binding}" />
+                          <Button Classes="ghost" Content="Dismiss" Command="{Binding $parent[ItemsControl].((vm:TopBarViewModel)DataContext).DismissNotificationCommand}" CommandParameter="{Binding}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Shown only inside BerthPaisa. Choose which kinds appear in Settings → Maintenance." />
+          </StackPanel>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
+    <Button Classes="icon" Command="{Binding QuickAddCommand}" ToolTip.Tip="New transaction (Ctrl+N)" AutomationProperties.Name="New transaction">
+      <c:BpIcon Data="{StaticResource Icon.Plus}" Size="16" />
+    </Button>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    Single source of truth for BerthPaisa identity.
+    Consumed by every project (assembly metadata), BerthPaisa.Branding (runtime UI values)
+    and build/package.ps1 (installer metadata). Change identity here only.
+  -->
+  <PropertyGroup>
+    <BrandAppName>BerthPaisa</BrandAppName>
+    <BrandCreatorLine>Created by Berth and VP</BrandCreatorLine>
+    <BrandCopyrightHolder>VP</BrandCopyrightHolder>
+    <BrandCopyrightYear>2026</BrandCopyrightYear>
+    <BrandCopyrightNotice>© VP 2026. All Rights Reserved.</BrandCopyrightNotice>
+    <!-- Installer/package id. Deliberately different from the data folder name so uninstall never touches data. -->
+    <BrandPackageId>BerthPaisaApp</BrandPackageId>
+    <BrandDataFolderName>BerthPaisa</BrandDataFolderName>
+    <BrandVersion>0.1.0</BrandVersion>
+  </PropertyGroup>
+</Project>

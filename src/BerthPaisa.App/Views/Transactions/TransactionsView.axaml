@@ -1,0 +1,173 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Transactions"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             xmlns:v="using:BerthPaisa.App.Views.Transactions"
+             x:Class="BerthPaisa.App.Views.Transactions.TransactionsView"
+             x:DataType="vm:TransactionsViewModel">
+  <Grid ColumnDefinitions="*,Auto">
+    <DockPanel Margin="{DynamicResource Bp.PagePadding}">
+      <!-- Header -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Transactions" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="segments" VerticalAlignment="Center" Margin="0,0,10,0">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Classes="segment" GroupName="tx-tab" Content="All transactions" Command="{Binding ShowTabCommand}" CommandParameter="list"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=list, Mode=OneWay}" />
+            <RadioButton Classes="segment" GroupName="tx-tab" Content="Shared &amp; owed" Command="{Binding ShowTabCommand}" CommandParameter="shared"
+                         IsChecked="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=shared, Mode=OneWay}" />
+          </StackPanel>
+        </Border>
+        <Button Grid.Column="2" Classes="accent" Command="{Binding NewCommand}" VerticalAlignment="Center" ToolTip.Tip="New transaction (Ctrl+N)">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Plus}" Size="14" /><TextBlock Text="New transaction" /></StackPanel>
+        </Button>
+      </Grid>
+
+      <!-- ================= Shared & owed tab ================= -->
+      <v:SharedView DataContext="{Binding Shared}" IsVisible="{Binding $parent[UserControl].((vm:TransactionsViewModel)DataContext).Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=shared}" />
+
+      <!-- ================= List tab ================= -->
+      <DockPanel IsVisible="{Binding Tab, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=list}">
+        <!-- Filters -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10" ItemSpacing="8" LineSpacing="8">
+          <Grid Width="240">
+            <TextBox Classes="search" Text="{Binding SearchText}" PlaceholderText="Search payee, notes, amount" Padding="30,6,10,6" />
+            <c:BpIcon Data="{StaticResource Icon.Search}" Size="14" Foreground="{DynamicResource Bp.Text.Tertiary}" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False" />
+          </Grid>
+          <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" MinWidth="130">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PeriodOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox ItemsSource="{Binding AccountFilters}" SelectedItem="{Binding AccountFilter}" MinWidth="160" MaxWidth="240">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:AccountOption"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding CategoryFilter}" MinWidth="160" MaxWidth="240">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:CategoryOption"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox ItemsSource="{Binding KindFilters}" SelectedItem="{Binding KindFilter}" MinWidth="150">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:KindFilterOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Classes="ghost" ToolTip.Tip="Choose visible columns">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Settings}" Size="14" /><TextBlock Text="Columns" /></StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <StackPanel Spacing="4" Margin="4">
+                  <TextBlock Classes="overline" Text="VISIBLE COLUMNS" Margin="0,0,0,4" />
+                  <CheckBox Content="Date" IsChecked="{Binding Columns.Date}" />
+                  <CheckBox Content="Category" IsChecked="{Binding Columns.Category}" />
+                  <CheckBox Content="Account" IsChecked="{Binding Columns.Account}" />
+                  <CheckBox Content="Notes" IsChecked="{Binding Columns.Memo}" />
+                  <CheckBox Content="Tags" IsChecked="{Binding Columns.Tags}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button Classes="link" Content="Clear filters" Command="{Binding ClearFiltersCommand}" VerticalAlignment="Center" IsVisible="{Binding IsFiltered}" />
+        </WrapPanel>
+
+        <Border DockPanel.Dock="Top" Classes="banner" Margin="0,0,0,10" IsVisible="{Binding ImportFilterLabel, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Text="{Binding ImportFilterLabel}" />
+        </Border>
+
+        <!-- Bulk actions -->
+        <Border DockPanel.Dock="Top" Classes="banner" Margin="0,0,0,10" IsVisible="{Binding SelectedCount, Converter={x:Static c:TxConverters.MoreThanOne}}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock VerticalAlignment="Center" FontWeight="Medium"><Run Text="{Binding SelectedCount}" /><Run Text=" selected" /></TextBlock>
+            <Button Content="Change category…" Command="{Binding RecategorizeSelectedCommand}" />
+            <Button Classes="danger" Content="Delete" Command="{Binding DeleteSelectedCommand}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Footer -->
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="2,10,2,0">
+          <TextBlock Classes="caption" VerticalAlignment="Center">
+            <Run Text="{Binding TotalCount}" /><Run Text=" transactions · in " />
+            <Run Text="{Binding TotalInflow, Converter={x:Static c:Fmt.MoneyConverter}}" /><Run Text=" · out " />
+            <Run Text="{Binding TotalOutflow, Converter={x:Static c:Fmt.MoneyConverter}}" />
+          </TextBlock>
+          <Button Grid.Column="1" Content="Load more" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}" />
+        </Grid>
+
+        <Border x:Name="TableCard" Classes="card flush">
+          <Grid RowDefinitions="Auto,*">
+            <!-- Column header -->
+            <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,0,0,1" Padding="14,0">
+              <Grid Height="34" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
+                <Button Classes="ghost" Width="78" HorizontalContentAlignment="Left" Padding="0" Command="{Binding SortByCommand}" CommandParameter="date" IsVisible="{Binding Columns.Date}">
+                  <TextBlock Classes="overline" Text="DATE" />
+                </Button>
+                <Button Grid.Column="1" Classes="ghost" HorizontalAlignment="Left" Padding="0" Command="{Binding SortByCommand}" CommandParameter="payee">
+                  <TextBlock Classes="overline" Text="PAYEE" />
+                </Button>
+                <TextBlock Grid.Column="2" Classes="overline" Width="170" Text="NOTES" VerticalAlignment="Center" Margin="12,0,0,0" IsVisible="{Binding ShowMemoCol}" />
+                <TextBlock Grid.Column="3" Classes="overline" Width="190" Text="CATEGORY" VerticalAlignment="Center" Margin="12,0,0,0" IsVisible="{Binding ShowCategoryCol}" />
+                <TextBlock Grid.Column="4" Classes="overline" Width="150" Text="ACCOUNT" VerticalAlignment="Center" Margin="12,0,0,0" IsVisible="{Binding ShowAccountCol}" />
+                <TextBlock Grid.Column="5" Classes="overline" Width="130" Text="TAGS" VerticalAlignment="Center" Margin="12,0,0,0" IsVisible="{Binding ShowTagsCol}" />
+                <Button Grid.Column="6" Classes="ghost" Width="120" HorizontalContentAlignment="Right" Padding="4,0" Command="{Binding SortByCommand}" CommandParameter="amount">
+                  <TextBlock Classes="overline" Text="AMOUNT" />
+                </Button>
+              </Grid>
+            </Border>
+
+            <!-- Rows -->
+            <ListBox x:Name="RowsList" Grid.Row="1" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Multiple"
+                     AutomationProperties.Name="Transactions">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:TransactionRowVm">
+                  <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,0,0,1" Padding="14,0">
+                    <Grid MinHeight="{DynamicResource Bp.RowHeight}" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
+                      <TextBlock Width="78" Classes="secondary num" VerticalAlignment="Center" Text="{Binding Date}"
+                                 IsVisible="{Binding $parent[ListBox].((vm:TransactionsViewModel)DataContext).Columns.Date}" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,6" ClipToBounds="True">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Text="{Binding Payee}" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          <Border Classes="pill" IsVisible="{Binding ShowProfile}"><TextBlock Text="{Binding ProfileName}" /></Border>
+                          <Border Classes="pill warning" IsVisible="{Binding IsPending}"><TextBlock Text="Pending" /></Border>
+                          <Border Classes="pill accent" IsVisible="{Binding HasOthersShare}" ToolTip.Tip="Part of this was paid for someone else"><TextBlock Text="Shared" /></Border>
+                          <Border Classes="pill" IsVisible="{Binding IsImported}" ToolTip.Tip="Imported from a spreadsheet"><TextBlock Text="Imported" /></Border>
+                        </StackPanel>
+                        <TextBlock Classes="caption" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding $parent[ListBox].((vm:TransactionsViewModel)DataContext).Compact}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Width="170" Margin="12,0,0,0" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Memo}"
+                                 IsVisible="{Binding $parent[ListBox].((vm:TransactionsViewModel)DataContext).ShowMemoCol}" />
+                      <TextBlock Grid.Column="3" Width="190" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Category}"
+                                 Classes.warning="{Binding IsUncategorized}" Classes.secondary="{Binding !IsUncategorized}"
+                                 IsVisible="{Binding $parent[ListBox].((vm:TransactionsViewModel)DataContext).ShowCategoryCol}" />
+                      <TextBlock Grid.Column="4" Width="150" Margin="12,0,0,0" Classes="secondary" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Account}"
+                                 IsVisible="{Binding $parent[ListBox].((vm:TransactionsViewModel)DataContext).ShowAccountCol}" />
+                      <TextBlock Grid.Column="5" Width="130" Margin="12,0,0,0" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Tags}"
+                                 IsVisible="{Binding $parent[ListBox].((vm:TransactionsViewModel)DataContext).ShowTagsCol}" />
+                      <TextBlock Grid.Column="6" Width="120" Margin="12,0,0,0" Classes="num" TextAlignment="Right" VerticalAlignment="Center" FontWeight="Medium"
+                                 Text="{Binding Amount, Converter={x:Static c:Fmt.MoneySignedConverter}}" Classes.positive="{Binding IsInflow}" Classes.tertiary="{Binding IsTransfer}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Empty states -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420" Margin="24"
+                        IsVisible="{Binding IsEmpty}">
+              <c:BpIcon Data="{StaticResource Icon.Transactions}" Size="32" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Center" />
+              <TextBlock Classes="title" HorizontalAlignment="Center" Text="No transactions here" />
+              <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding IsFiltered}" Text="Nothing matches these filters. Try a longer period or clear the filters." />
+              <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding !IsFiltered}" Text="Record a purchase, paycheck or transfer, or import a spreadsheet from the Spreadsheet Center." />
+              <Button Classes="accent" Content="Add an account first" HorizontalAlignment="Center" IsVisible="{Binding !HasAccounts}" Command="{Binding NewCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </DockPanel>
+    </DockPanel>
+
+    <!-- ================= Inspector ================= -->
+    <Border Grid.Column="1" Width="380" Background="{DynamicResource Bp.Surface}" BorderBrush="{DynamicResource Bp.Border}" BorderThickness="1,0,0,0"
+            IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <v:TransactionEditorView DataContext="{Binding Editor}" />
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,116 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Budgets"
+             xmlns:p="using:BerthPaisa.Domain.Planning"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Budgets.BudgetsView"
+             x:DataType="vm:BudgetsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1100">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Budgets" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ComboBox ItemsSource="{Binding Budgets}" SelectedItem="{Binding Selected}" MinWidth="200" IsVisible="{Binding !IsEmpty}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="p:Budget"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Content="Edit" Command="{Binding EditCommand}" IsVisible="{Binding !IsEmpty}" />
+          <Button Classes="ghost" Content="Archive" Command="{Binding ArchiveCommand}" IsVisible="{Binding !IsEmpty}" />
+          <Button Classes="accent" Command="{Binding NewCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Plus}" Size="14" /><TextBlock Text="New budget" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="card" IsVisible="{Binding IsEmpty}" Padding="32">
+        <StackPanel HorizontalAlignment="Center" Spacing="10" MaxWidth="460">
+          <c:BpIcon Data="{StaticResource Icon.Budgets}" Size="36" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Center" />
+          <TextBlock Classes="title" HorizontalAlignment="Center" Text="Plan your spending" />
+          <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="Set limits per category for a week, month, quarter or year. BerthPaisa can suggest limits from your last three months of spending." />
+          <TextBlock Classes="caption" TextAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding OverviewMode}"
+                     Text="You're viewing all profiles. Budgets belong to one profile; choose a profile in the top bar to create one." />
+          <Button Classes="accent" Content="Create a budget" HorizontalAlignment="Center" Command="{Binding NewCommand}" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,16,*,16,*" IsVisible="{Binding !IsEmpty}">
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="overline" Text="BUDGETED" />
+            <TextBlock Classes="figure-sm" Text="{Binding TotalLimit, Converter={x:Static c:Fmt.MoneyConverter}}" />
+            <TextBlock Classes="caption" Text="{Binding PeriodLabel}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="overline" Text="SPENT" />
+            <TextBlock Classes="figure-sm" Text="{Binding TotalSpent, Converter={x:Static c:Fmt.MoneyConverter}}" />
+            <ProgressBar Minimum="0" Maximum="1" Value="{Binding ElapsedFraction}" Height="4" MinHeight="4" ToolTip.Tip="Share of the period that has passed" />
+            <TextBlock Classes="caption" Text="Bar shows how much of the period has passed" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="overline" Text="REMAINING" />
+            <TextBlock Classes="figure-sm" Text="{Binding TotalRemaining, Converter={x:Static c:Fmt.MoneyConverter}}" Classes.negative="{Binding TotalRemaining, Converter={x:Static c:Fmt.IsNegative}}" />
+            <TextBlock Classes="caption"><Run Text="Unbudgeted spending: " /><Run Text="{Binding Unbudgeted, Converter={x:Static c:Fmt.MoneyConverter}}" /></TextBlock>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card" IsVisible="{Binding !IsEmpty}">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="headline" Text="Categories" Margin="0,0,0,8" />
+          <ItemsControl ItemsSource="{Binding Lines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:BudgetLineVm">
+                <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="-8,0"
+                        Command="{Binding $parent[ItemsControl].((vm:BudgetsViewModel)DataContext).ShowTransactionsCommand}" CommandParameter="{Binding}"
+                        ToolTip.Tip="Show transactions in this category">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                        <TextBlock Classes="caption" Text="{Binding Carried}" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Classes="num">
+                        <Run Text="{Binding Spent, Converter={x:Static c:Fmt.MoneyConverter}}" FontWeight="SemiBold" />
+                        <Run Text=" of " Foreground="{DynamicResource Bp.Text.Secondary}" />
+                        <Run Text="{Binding Available, Converter={x:Static c:Fmt.MoneyConverter}}" Foreground="{DynamicResource Bp.Text.Secondary}" />
+                      </TextBlock>
+                    </Grid>
+                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="8" MinHeight="8"
+                                 Classes.over="{Binding IsOver}" Classes.warn="{Binding IsWarning}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:BpIcon Data="{StaticResource Icon.Warning}" Size="12" Foreground="{DynamicResource Bp.Negative}" IsVisible="{Binding IsOver}" />
+                      <TextBlock Classes="caption" Text="{Binding StatusText}" Classes.negative="{Binding IsOver}" Classes.warning="{Binding IsWarning}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,8,0,0"
+                     Text="Spending counts your own share (others' shares of shared purchases are excluded unless you change this in Settings → Accounting). Subcategories roll into their parent unless they have their own limit. Pace projections assume spending continues at the same daily rate." />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding !IsEmpty}">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="headline" Text="Budgeted categories over time" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+              <StackPanel Orientation="Horizontal" Spacing="5"><Ellipse Width="8" Height="8" Fill="{DynamicResource Bp.Chart.1}" /><TextBlock Classes="caption" Text="Spent" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5"><Ellipse Width="8" Height="8" Fill="{DynamicResource Bp.Chart.8}" /><TextBlock Classes="caption" Text="Current limit" /></StackPanel>
+            </StackPanel>
+          </Grid>
+          <c:BarChart Groups="{Binding Trend}" Height="200" SeriesBrushes="{x:Static c:ChartPresets.SpentVsLimit}" SeriesNames="{x:Static c:ChartPresets.SpentVsLimitNames}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,45 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BerthPaisa.App.ViewModels"
+        x:Class="BerthPaisa.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="BerthPaisa"
+        Icon="avares://BerthPaisa/Assets/berthpaisa.ico"
+        Width="1280" Height="820" MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="40">
+  <Panel>
+    <ContentControl Content="{Binding Current}" />
+
+    <!-- Modal dialog overlay ("sheet") -->
+    <Panel IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource Bp.Scrim}" />
+      <Border Background="{DynamicResource Bp.Surface.Raised}"
+              BorderBrush="{DynamicResource Bp.Border}" BorderThickness="1"
+              CornerRadius="{DynamicResource Bp.Radius.Dialog}"
+              BoxShadow="{DynamicResource Bp.Shadow.Dialog}"
+              Width="{Binding Dialog.DialogWidth, FallbackValue=460}"
+              MaxHeight="760" Margin="24"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="title" Text="{Binding Dialog.Title}" Margin="24,22,24,4" />
+          <ContentControl Content="{Binding Dialog}" Margin="24,8,24,22" />
+        </DockPanel>
+      </Border>
+    </Panel>
+
+    <!-- Toast -->
+    <Border IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28"
+            Background="{DynamicResource Bp.Text}" CornerRadius="10" Padding="16,10" MaxWidth="560"
+            BoxShadow="{DynamicResource Bp.Shadow.Dialog}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <TextBlock Text="{Binding Toast}" Foreground="{DynamicResource Bp.Window}" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="440" />
+        <Button Classes="link" Content="{Binding ToastActionLabel}" Command="{Binding ToastActionCommand}" VerticalAlignment="Center"
+                IsVisible="{Binding ToastActionLabel, Converter={x:Static ObjectConverters.IsNotNull}}" FontWeight="SemiBold" />
+      </StackPanel>
+    </Border>
+  </Panel>
+</Window>

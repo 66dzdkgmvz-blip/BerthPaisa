@@ -1,0 +1,419 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Settings"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Settings.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <Grid ColumnDefinitions="200,*">
+    <!-- Section list -->
+    <StackPanel Margin="24,8,8,0" Spacing="2">
+      <TextBlock Classes="display" Text="Settings" Margin="6,0,0,16" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="Appearance"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=appearance, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="appearance" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="Profiles"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=profiles, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="profiles" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="Categories"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=categories, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="categories" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="Accounting"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=accounting, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="accounting" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="Security"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=security, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="security" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="Recovery"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=recovery, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="recovery" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="Backup"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=backup, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="backup" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="Maintenance"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=maintenance, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="maintenance" />
+      <RadioButton Classes="segment" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" GroupName="settings-section" Content="About"
+                   IsChecked="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=about, Mode=OneWay}"
+                   Command="{Binding ShowSectionCommand}" CommandParameter="about" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Column="1">
+      <StackPanel Margin="24,56,40,40" MaxWidth="720" HorizontalAlignment="Left" Spacing="16">
+
+        <!-- ===== Appearance ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=appearance}">
+          <Border Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Classes="headline" Text="Theme" />
+              <Border Classes="segments" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Classes="segment" GroupName="theme" Content="System" Command="{Binding SetThemeCommand}" CommandParameter="system"
+                               IsChecked="{Binding Theme, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=system, Mode=OneWay}" />
+                  <RadioButton Classes="segment" GroupName="theme" Content="Light" Command="{Binding SetThemeCommand}" CommandParameter="light"
+                               IsChecked="{Binding Theme, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=light, Mode=OneWay}" />
+                  <RadioButton Classes="segment" GroupName="theme" Content="Dark" Command="{Binding SetThemeCommand}" CommandParameter="dark"
+                               IsChecked="{Binding Theme, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=dark, Mode=OneWay}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="divider" />
+              <TextBlock Classes="headline" Text="Accent colour" />
+              <ItemsControl ItemsSource="{Binding Accents}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AccentOption">
+                    <Button Classes="ghost" Margin="0,0,8,8" Padding="6" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).SetAccentCommand}" CommandParameter="{Binding Hex}">
+                      <StackPanel Spacing="4">
+                        <Ellipse Width="24" Height="24" Fill="{Binding Hex, Converter={x:Static c:BpConverters.HexToBrush}}" />
+                        <TextBlock Classes="caption" Text="{Binding Name}" HorizontalAlignment="Center" FontSize="10.5" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border Classes="divider" />
+              <TextBlock Classes="headline" Text="Density" />
+              <Border Classes="segments" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Classes="segment" GroupName="density" Content="Comfortable" Command="{Binding SetDensityCommand}" CommandParameter="comfortable"
+                               IsChecked="{Binding Density, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=comfortable, Mode=OneWay}" />
+                  <RadioButton Classes="segment" GroupName="density" Content="Compact" Command="{Binding SetDensityCommand}" CommandParameter="compact"
+                               IsChecked="{Binding Density, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=compact, Mode=OneWay}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== Profiles ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=profiles}">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="headline" Text="Financial profiles" />
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="Each profile has its own accounts, transactions, budgets and goals. Your profile is the default for budgets and affordability. Use “All profiles” in the top bar for a combined overview with attribution." />
+              <ItemsControl ItemsSource="{Binding Data.Profiles}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ProfileRowVm">
+                    <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,1,0,0" Padding="0,8">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <c:BpIcon Data="{StaticResource Icon.User}" Size="18" Margin="0,0,12,0" />
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                          <TextBlock Classes="caption" Text="{Binding Kind}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                          <Button Classes="ghost" Content="Rename" Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).Data.RenameProfileCommand}" CommandParameter="{Binding}" />
+                          <Button Classes="ghost" Content="Archive" IsVisible="{Binding CanArchive}" Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).Data.ArchiveProfileCommand}" CommandParameter="{Binding}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border Classes="divider" />
+              <Grid ColumnDefinitions="*,8,150,8,Auto">
+                <TextBox Text="{Binding Data.NewProfileName}" PlaceholderText="New profile name, e.g. Partner" />
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Data.ProfileKinds}" SelectedItem="{Binding Data.NewProfileKind}" HorizontalAlignment="Stretch" />
+                <Button Grid.Column="4" Content="Add profile" Command="{Binding Data.AddProfileCommand}" />
+              </Grid>
+              <TextBlock Classes="error" Text="{Binding Data.Error}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== Categories ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=categories}">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="headline" Text="{Binding Data.CategoriesFor}" />
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="Essential categories are protected first in safe-to-spend and goal planning. Archiving hides a category from pickers without changing past transactions." />
+              <Grid ColumnDefinitions="*,8,120,8,Auto,8,Auto">
+                <TextBox Text="{Binding Data.NewCategoryName}" PlaceholderText="New category name" />
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Data.CategoryKinds}" SelectedItem="{Binding Data.NewCategoryKind}" HorizontalAlignment="Stretch" />
+                <CheckBox Grid.Column="4" Content="Essential" IsChecked="{Binding Data.NewCategoryEssential}" />
+                <Button Grid.Column="6" Content="Add" Command="{Binding Data.AddCategoryCommand}" />
+              </Grid>
+              <TextBlock Classes="error" Text="{Binding Data.Error}" />
+              <ItemsControl ItemsSource="{Binding Data.Categories}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CategoryRowVm">
+                    <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,1,0,0" Padding="0,5">
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="{Binding IsChild, Converter={x:Static c:SettingsConverters.ChildIndent}}"
+                                   FontWeight="{Binding IsChild, Converter={x:Static c:SettingsConverters.ParentWeight}}" />
+                        <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center" Margin="0,0,8,0"><TextBlock Text="{Binding KindLabel}" /></Border>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                          <Button Classes="ghost" Content="Essential" FontSize="12" ToolTip.Tip="Toggle essential"
+                                  Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).Data.ToggleEssentialCommand}" CommandParameter="{Binding}" />
+                          <Button Classes="ghost" Content="Rename" FontSize="12"
+                                  Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).Data.RenameCategoryCommand}" CommandParameter="{Binding}" />
+                          <Button Classes="ghost" Content="Archive" FontSize="12"
+                                  Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).Data.ArchiveCategoryCommand}" CommandParameter="{Binding}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== Accounting conventions ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=accounting}">
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="headline" Text="Shared purchases and reimbursements" />
+              <CheckBox IsChecked="{Binding Data.ExcludeOthersShare}">
+                <TextBlock TextWrapping="Wrap" Text="Exclude other people's shares from my personal spending (recommended)" />
+              </CheckBox>
+              <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,-6,0,0"
+                         Text="The card or account still shows the full charge. Budgets and spending reports count only your share; the rest is tracked as money owed to you." />
+              <CheckBox IsChecked="{Binding Data.ReimbursementsAsIncome}">
+                <TextBlock TextWrapping="Wrap" Text="Count reimbursements as income" />
+              </CheckBox>
+              <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,-6,0,0"
+                         Text="Off by default. Turn this on only if you also count other people's shares as your spending; otherwise the same money is counted twice." />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="headline" Text="Always applied" />
+              <TextBlock Classes="secondary" TextWrapping="Wrap" LineHeight="19"
+                         Text="• Transfers between your accounts (including credit-card and loan payments) are never income or spending.&#10;• A card purchase is spending once, when it happens. Paying the card later is a transfer.&#10;• Balance adjustments and opening balances are never income or spending.&#10;• Liabilities are shown as amounts owed; net worth = assets − amounts owed." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== Security ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=security}">
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="headline" Text="Unlocking" />
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Text="{Binding DeviceName}" FontWeight="Medium" />
+                  <TextBlock Classes="caption" Text="{Binding DeviceStatus}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" VerticalAlignment="Center" Command="{Binding ToggleDeviceUnlockCommand}" IsEnabled="{Binding DeviceAvailable}">
+                  <Panel>
+                    <TextBlock Text="Turn off" IsVisible="{Binding DeviceUnlockEnabled}" />
+                    <TextBlock Text="Set up" IsVisible="{Binding !DeviceUnlockEnabled}" />
+                  </Panel>
+                </Button>
+              </Grid>
+              <Border Classes="divider" />
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Text="Password" FontWeight="Medium" />
+                  <TextBlock Classes="caption" Text="Unlocks this workspace on any computer when used with a copy of it." TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Change…" VerticalAlignment="Center" Command="{Binding ChangePasswordCommand}" />
+              </Grid>
+              <Border Classes="divider" />
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Text="Recovery key" FontWeight="Medium" />
+                  <TextBlock Classes="caption" TextWrapping="Wrap" Text="Resets your password if you forget it. Creating a new key makes the old one stop working. There is no other reset: losing both password and recovery key means the data cannot be recovered." />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Create new key…" VerticalAlignment="Center" Command="{Binding RegenerateRecoveryKeyCommand}" Margin="12,0,0,0" />
+              </Grid>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="headline" Text="Automatic locking" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Lock after inactivity" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding AutoLockChoices}" SelectedItem="{Binding AutoLockMinutes}" MinWidth="140">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="x:Int32">
+                      <TextBlock Text="{Binding Converter={x:Static c:BpConverters.MinutesLabel}}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <CheckBox Content="Lock when the window is minimized" IsChecked="{Binding LockOnMinimize}" />
+              <CheckBox Content="Lock when BerthPaisa loses focus" IsChecked="{Binding LockOnFocusLoss}" />
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="Locking closes the encrypted database, clears every open screen and discards decrypted document previews. Press Ctrl+L to lock at any time." />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="headline" Text="Privacy" />
+              <CheckBox Content="Hide BerthPaisa from screenshots and screen sharing" IsChecked="{Binding ExcludeFromCapture}" />
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="Uses Windows display affinity. Some capture tools may not honour it." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== Recovery ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=recovery}">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="headline" Text="Integrity check" />
+                  <TextBlock Classes="caption" TextWrapping="Wrap" Text="Reads and authenticates every encrypted page and checks relationships between records." />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Check now" VerticalAlignment="Center" Command="{Binding CheckIntegrityCommand}" />
+              </Grid>
+              <Border Classes="banner positive" IsVisible="{Binding IntegrityHealthy}">
+                <TextBlock Text="{Binding IntegrityResult}" TextWrapping="Wrap" />
+              </Border>
+              <TextBlock Text="{Binding IntegrityResult}" TextWrapping="Wrap" IsVisible="{Binding !IntegrityHealthy}" Classes="caption" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="headline" Text="Recovery checkpoints" />
+                  <TextBlock Classes="caption" TextWrapping="Wrap"
+                             Text="Verified, encrypted copies kept on this computer. Taken automatically before upgrades, imports and restores. A checkpoint is not a backup: it lives on the same disk." />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Create checkpoint" VerticalAlignment="Center" Command="{Binding CreateCheckpointCommand}" Margin="12,0,0,0" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Keep the most recent" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Column="1" Value="{Binding CheckpointRetention}" Minimum="1" Maximum="30" Increment="1" FormatString="0" Width="120" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Checkpoints}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CheckpointRow">
+                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,6">
+                      <StackPanel>
+                        <TextBlock Text="{Binding When}" FontWeight="Medium" />
+                        <TextBlock Classes="caption">
+                          <Run Text="{Binding Reason}" /><Run Text=" · " /><Run Text="{Binding Size}" />
+                        </TextBlock>
+                      </StackPanel>
+                      <Border Grid.Column="1" Classes="pill positive" IsVisible="{Binding Verified}" VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Text="Verified" /></Border>
+                      <Button Grid.Column="2" Content="Restore…" VerticalAlignment="Center"
+                              Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RestoreCheckpointCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="headline" Text="Recovery history" />
+              <TextBlock Classes="caption" Text="No recovery events recorded yet." IsVisible="{Binding !RecoveryHistory.Count}" />
+              <ItemsControl ItemsSource="{Binding RecoveryHistory}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" TextWrapping="Wrap" Classes="secondary" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== Backup ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=backup}">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="headline" Text="Encrypted backup" />
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="Saves everything in this workspace (accounts, transactions, plans, investments, scenarios and documents) into one encrypted .bpbackup file, protected by a backup password you choose. Every backup is reopened and verified before it is saved. Store backups away from this computer, for example on an external drive." />
+              <TextBlock Classes="secondary" Text="{Binding LastBackupText}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="accent" Content="Back up now…" Command="{Binding CreateBackupCommand}" IsEnabled="{Binding !BackupBusy}" />
+                <Button Content="Restore from backup…" Command="{Binding RestoreBackupCommand}" IsEnabled="{Binding !BackupBusy}" />
+              </StackPanel>
+              <TextBlock Text="{Binding BackupStatus}" TextWrapping="Wrap" IsVisible="{Binding BackupStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Border Classes="banner warning" IsVisible="{Binding IsDemo}"><TextBlock TextWrapping="Wrap" Text="The demo workspace contains only sample data and can't be backed up." /></Border>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="headline" Text="Reminder" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Remind me when the last backup is older than (days, 0 = never)" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <NumericUpDown Grid.Column="1" Value="{Binding BackupReminderDays}" Minimum="0" Maximum="365" Increment="1" FormatString="0" Width="120" />
+              </Grid>
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="To move to a new computer: install BerthPaisa there, choose “Restore from a backup” on the first screen, and set a new password. Checkpoints (Recovery) are not backups: they stay on this disk." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== Maintenance ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=maintenance}">
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="headline" Text="Notifications" />
+                  <TextBlock Classes="caption" TextWrapping="Wrap" Text="Shown inside BerthPaisa only (the bell in the top bar), never as Windows notifications, so no financial details appear on your lock screen." />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Show dismissed again" Command="{Binding ResetNotificationsCommand}" VerticalAlignment="Top" Margin="12,0,0,0" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding NotificationKindsList}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:NotificationKindRowVm">
+                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="headline" Text="Updates" />
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="BerthPaisa never checks for updates on its own. If the publisher gives you an update address, enter it here. Updates are accepted only when their signature matches the publisher key built into this app and the download matches the signed checksum." />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox Text="{Binding UpdateSource}" PlaceholderText="https://… (none configured)" />
+                <Button Grid.Column="1" Content="Check now" Command="{Binding CheckForUpdatesCommand}" Margin="8,0,0,0" />
+              </Grid>
+              <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" IsVisible="{Binding UpdateStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Button Classes="accent" Content="Install update…" Command="{Binding InstallUpdateCommand}" IsVisible="{Binding UpdateReady}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="headline" Text="Diagnostics" />
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="If something goes wrong, you can save a diagnostics file to share with whoever helps you. You see its full contents first. It contains versions, record counts and redacted logs, never your financial data." />
+              <Button Content="Preview and save diagnostics…" Command="{Binding ExportDiagnosticsCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== About ===== -->
+        <StackPanel Spacing="16" IsVisible="{Binding Section, Converter={x:Static c:BpConverters.EqualsParameter}, ConverterParameter=about}">
+          <Border Classes="card" Padding="24">
+            <StackPanel Spacing="4">
+              <Image Source="avares://BerthPaisa/Assets/berthpaisa-128.png" Width="56" Height="56" HorizontalAlignment="Left" Margin="0,0,0,10" />
+              <TextBlock Classes="title" Text="{Binding AppName}" />
+              <TextBlock Classes="secondary"><Run Text="Version " /><Run Text="{Binding Version}" /></TextBlock>
+              <TextBlock Classes="caption" Text="{Binding CreatorLine}" Margin="0,10,0,0" />
+              <TextBlock Classes="caption" Text="{Binding Copyright}" />
+              <Button Classes="link" Content="Third-party notices" Command="{Binding OpenNoticesCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="headline" Text="Data location" />
+              <TextBlock Classes="caption" Text="All workspaces, checkpoints, preferences and local logs are stored here. Uninstalling BerthPaisa does not remove this folder." TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding DataLocation}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+              <Button Content="Open data folder" Command="{Binding OpenDataFolderCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="headline" Text="Privacy" />
+              <TextBlock TextWrapping="Wrap" Classes="secondary" LineHeight="19"
+                         Text="BerthPaisa has no accounts, advertising, analytics or telemetry. Financial data never leaves this computer unless you export or back it up yourself. Optional public-data refreshes send only public identifiers (such as a benchmark series name)." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

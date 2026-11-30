@@ -1,0 +1,110 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Accounts"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Accounts.AccountsView"
+             x:DataType="vm:AccountsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" MaxWidth="1040" HorizontalAlignment="Stretch" Spacing="18">
+      <!-- Header -->
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Accounts" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <CheckBox Content="Show archived" IsChecked="{Binding ShowArchived}" />
+          <Button Classes="accent" Command="{Binding AddCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:BpIcon Data="{StaticResource Icon.Plus}" Size="14" /><TextBlock Text="Add account" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Summary -->
+      <Border Classes="card" IsVisible="{Binding !IsEmpty}">
+        <Grid ColumnDefinitions="*,*,*">
+          <StackPanel>
+            <TextBlock Classes="overline" Text="NET WORTH" />
+            <TextBlock Classes="figure" Text="{Binding NetWorthValue, Converter={x:Static c:Fmt.MoneyConverter}}" Margin="0,4,0,0" />
+          </StackPanel>
+          <StackPanel Grid.Column="1">
+            <TextBlock Classes="overline" Text="ASSETS" />
+            <TextBlock Classes="figure-sm asset" Text="{Binding Assets, Converter={x:Static c:Fmt.MoneyConverter}}" Margin="0,8,0,0" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Classes="overline" Text="LIABILITIES" />
+            <TextBlock Classes="figure-sm liability" Text="{Binding Liabilities, Converter={x:Static c:Fmt.MoneyConverter}}" Margin="0,8,0,0" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Empty state -->
+      <Border Classes="card" IsVisible="{Binding IsEmpty}" Padding="32">
+        <StackPanel HorizontalAlignment="Center" Spacing="10" MaxWidth="440">
+          <c:BpIcon Data="{StaticResource Icon.Accounts}" Size="36" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Center" />
+          <TextBlock Classes="title" Text="Add your first account" HorizontalAlignment="Center" />
+          <TextBlock Classes="secondary" TextWrapping="Wrap" TextAlignment="Center"
+                     Text="Start with a checking account and a credit card. Enter today's balance; BerthPaisa never connects to your bank, so you stay in control of what's recorded." />
+          <Button Classes="accent" Content="Add account" HorizontalAlignment="Center" Command="{Binding AddCommand}" Margin="0,6,0,0" />
+        </StackPanel>
+      </Border>
+
+      <!-- Groups -->
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:AccountGroupVm">
+            <Border Classes="card flush" Margin="0,0,0,16">
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14,18,10">
+                  <c:BpIcon Data="{Binding Icon, Converter={x:Static c:ResourceLookupConverter.Instance}}" Size="16" Foreground="{DynamicResource Bp.Text.Secondary}" Margin="0,0,10,0" />
+                  <TextBlock Grid.Column="1" Classes="headline" Text="{Binding Title}" />
+                  <TextBlock Grid.Column="2" Classes="headline num" Text="{Binding Total, Converter={x:Static c:Fmt.MoneyConverter}}"
+                             Classes.liability="{Binding IsLiability}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Accounts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AccountRowVm">
+                      <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,1,0,0" Opacity="{Binding IsArchived, Converter={x:Static c:AccountViewConverters.ArchivedOpacity}}">
+                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="18,10">
+                          <Button Classes="ghost" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                  Command="{Binding $parent[ItemsControl;1].((vm:AccountsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}"
+                                  ToolTip.Tip="Show transactions">
+                            <StackPanel Spacing="2">
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                                <Border Classes="pill" IsVisible="{Binding ShowProfile}"><TextBlock Text="{Binding ProfileName}" /></Border>
+                                <Border Classes="pill" IsVisible="{Binding IsArchived}"><TextBlock Text="Archived" /></Border>
+                              </StackPanel>
+                              <TextBlock Classes="caption" Text="{Binding Detail}" />
+                              <TextBlock Classes="caption" Text="{Binding UtilizationText}" IsVisible="{Binding UtilizationText, Converter={x:Static c:Fmt.StringNotEmpty}}" />
+                            </StackPanel>
+                          </Button>
+                          <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0">
+                            <TextBlock Classes="num" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                       Text="{Binding DisplayBalance, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                            <TextBlock Classes="caption" HorizontalAlignment="Right" Text="{Binding BalanceCaption}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Classes="icon" ToolTip.Tip="Edit account" AutomationProperties.Name="Edit account"
+                                    Command="{Binding $parent[ItemsControl;1].((vm:AccountsViewModel)DataContext).EditCommand}" CommandParameter="{Binding}">
+                              <c:BpIcon Data="{StaticResource Icon.Edit}" Size="15" />
+                            </Button>
+                            <Button Classes="icon" ToolTip.Tip="Archive or restore" AutomationProperties.Name="Archive or restore account"
+                                    Command="{Binding $parent[ItemsControl;1].((vm:AccountsViewModel)DataContext).ToggleArchiveCommand}" CommandParameter="{Binding}">
+                              <c:BpIcon Data="{StaticResource Icon.Archive}" Size="15" />
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

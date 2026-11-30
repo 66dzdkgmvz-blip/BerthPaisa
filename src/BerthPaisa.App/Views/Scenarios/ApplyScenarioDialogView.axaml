@@ -1,0 +1,33 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Scenarios"
+             xmlns:s="using:BerthPaisa.Application.Scenarios"
+             x:Class="BerthPaisa.App.Views.Scenarios.ApplyScenarioDialogView"
+             x:DataType="vm:ApplyScenarioDialog">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding Explanation}" />
+    <Grid ColumnDefinitions="*,*,*,*">
+      <TextBlock Classes="overline" Text="GOAL" />
+      <TextBlock Grid.Column="1" Classes="overline" Text="FIELD" />
+      <TextBlock Grid.Column="2" Classes="overline" Text="NOW" TextAlignment="Right" />
+      <TextBlock Grid.Column="3" Classes="overline" Text="AFTER" TextAlignment="Right" />
+    </Grid>
+    <ItemsControl ItemsSource="{Binding Lines}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="s:ApplyPreviewLine">
+          <Grid ColumnDefinitions="*,*,*,*" Margin="0,3">
+            <TextBlock Text="{Binding GoalName}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Field}" />
+            <TextBlock Grid.Column="2" Classes="num" TextAlignment="Right" Text="{Binding Current}" />
+            <TextBlock Grid.Column="3" Classes="num" TextAlignment="Right" FontWeight="SemiBold" Text="{Binding Proposed}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" IsDefault="True" />
+      <Button Classes="accent" Content="Apply to goals" Command="{Binding ApplyCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

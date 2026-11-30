@@ -1,0 +1,192 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Debt"
+             xmlns:d="using:BerthPaisa.Domain.Debt"
+             xmlns:c="using:BerthPaisa.App.Controls"
+             x:Class="BerthPaisa.App.Views.Debt.CreditCardsView"
+             x:DataType="vm:CreditCardsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Bp.PagePadding}" Spacing="16" MaxWidth="1180">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="display" Text="Credit Cards" />
+          <TextBlock Classes="caption" Text="{Binding ScopeLabel}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="Compare card offers…" Command="{Binding CompareOffersCommand}" IsVisible="{Binding !IsEmpty}" />
+          <Button Classes="accent" Content="Add a card" Command="{Binding AddCardCommand}" />
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="card" IsVisible="{Binding IsEmpty}" Padding="32">
+        <StackPanel HorizontalAlignment="Center" Spacing="10" MaxWidth="440">
+          <c:BpIcon Data="{StaticResource Icon.Card}" Size="36" Foreground="{DynamicResource Bp.Accent}" HorizontalAlignment="Center" />
+          <TextBlock Classes="title" HorizontalAlignment="Center" Text="Your wallet is empty" />
+          <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap" Text="Add a credit-card account in Accounts, then come back to enter its APR, statement and rewards." />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,16,*,16,*" IsVisible="{Binding !IsEmpty}">
+        <Border Classes="card"><StackPanel Spacing="2"><TextBlock Classes="overline" Text="TOTAL OWED" /><TextBlock Classes="figure-sm liability" Text="{Binding TotalOwed, Converter={x:Static c:Fmt.MoneyConverter}}" /></StackPanel></Border>
+        <Border Grid.Column="2" Classes="card"><StackPanel Spacing="2"><TextBlock Classes="overline" Text="TOTAL LIMITS" /><TextBlock Classes="figure-sm" Text="{Binding TotalLimit, Converter={x:Static c:Fmt.MoneyConverter}}" /></StackPanel></Border>
+        <Border Grid.Column="4" Classes="card"><StackPanel Spacing="2"><TextBlock Classes="overline" Text="OVERALL UTILIZATION" /><TextBlock Classes="figure-sm" Text="{Binding OverallUtilization, Converter={x:Static c:Fmt.PercentConverter}}" /><TextBlock Classes="caption" Text="Many lenders view under 30% favourably." /></StackPanel></Border>
+      </Grid>
+
+      <!-- Wallet -->
+      <ListBox ItemsSource="{Binding Cards}" SelectedItem="{Binding Selected}" Background="Transparent" IsVisible="{Binding !IsEmpty}" AutomationProperties.Name="Cards">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="14" LineSpacing="14" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="16" /></Style>
+          <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+          <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+          <Style Selector="ListBoxItem:selected Border.tile"><Setter Property="BorderBrush" Value="{DynamicResource Bp.Accent}" /></Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:CardTileVm">
+            <Border Classes="tile" Width="300" Height="178" CornerRadius="14" Background="{Binding Background}" BorderThickness="3" BorderBrush="Transparent" Padding="18,16">
+              <Grid RowDefinitions="Auto,*,Auto,Auto">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Issuer}" Foreground="#D9FFFFFF" FontSize="12" FontWeight="Medium" />
+                  <TextBlock Grid.Column="1" Text="{Binding Network}" Foreground="#D9FFFFFF" FontSize="12" FontWeight="SemiBold" />
+                </Grid>
+                <TextBlock Grid.Row="1" Text="{Binding Name}" Foreground="White" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Classes="num" Text="{Binding Owed, Converter={x:Static c:Fmt.MoneyConverter}}" Foreground="White" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding LimitText}" Foreground="#BFFFFFFF" FontSize="11" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Last4}" Foreground="#D9FFFFFF" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="13" VerticalAlignment="Bottom" />
+                </Grid>
+                <StackPanel Grid.Row="3" Margin="0,8,0,0" Spacing="3">
+                  <ProgressBar Minimum="0" Maximum="1" Value="{Binding Utilization}" Height="4" MinHeight="4" Background="#33FFFFFF" Foreground="White" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding UtilizationText}" Foreground="#BFFFFFFF" FontSize="10.5" />
+                    <TextBlock Grid.Column="1" Text="{Binding DueText}" Foreground="#BFFFFFFF" FontSize="10.5" />
+                  </Grid>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <!-- Detail -->
+      <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <StackPanel Spacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="headline" Text="{Binding Selected.Name}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <Button Classes="ghost" Content="Transactions" Command="{Binding ShowTransactionsCommand}" />
+                  <Button Content="Edit terms…" Command="{Binding EditTermsCommand}" />
+                </StackPanel>
+              </Grid>
+              <Grid ColumnDefinitions="*,*">
+                <StackPanel>
+                  <TextBlock Classes="caption" Text="Current balance (owed now)" />
+                  <TextBlock Classes="figure-sm" Text="{Binding Selected.O.Owed, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Classes="caption" Text="Pay this to avoid purchase interest" />
+                  <TextBlock Classes="figure-sm accent" Text="{Binding Selected.O.PayToAvoidInterest, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                </StackPanel>
+              </Grid>
+              <TextBlock Classes="caption" Text="{Binding Selected.O.InterestNote}" TextWrapping="Wrap" />
+              <Border Classes="divider" />
+              <ItemsControl ItemsSource="{Binding Facts}">
+                <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Classes="secondary" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="caption">
+                <Run Text="Available credit " /><Run Text="{Binding Selected.O.Available, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                <Run Text=" · est. interest this month " /><Run Text="{Binding Selected.O.EstimatedMonthlyInterest, Converter={x:Static c:Fmt.MoneyConverter}}" />
+              </TextBlock>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="headline" Text="Rewards &amp; benefits (estimates)" />
+              <TextBlock Classes="secondary">
+                <Run Text="Spent on this card this year " /><Run Text="{Binding Selected.O.YearToDateSpend, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                <Run Text=" · rewards ≈ " /><Run Text="{Binding Selected.O.EstimatedRewardsYtd, Converter={x:Static c:Fmt.MoneyConverter}}" FontWeight="SemiBold" />
+              </TextBlock>
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="Uses the card's base rate and your point value. Category bonuses, caps and issuer rules aren't applied, so treat this as an estimate." />
+              <ItemsControl ItemsSource="{Binding Selected.O.Benefits}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="d:CardBenefit">
+                    <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0,4"
+                            Command="{Binding $parent[UserControl].((vm:CreditCardsViewModel)DataContext).EditBenefitCommand}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Grid.Column="1" Classes="caption num">
+                          <Run Text="{Binding UsedThisYear, Converter={x:Static c:Fmt.MoneyWholeConverter}}" /><Run Text=" used of " /><Run Text="{Binding AnnualValue, Converter={x:Static c:Fmt.MoneyWholeConverter}}" />
+                        </TextBlock>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="link" Content="+ Add benefit or credit" Command="{Binding AddBenefitCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Spacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="headline" Text="Amount owed over the last year" />
+              <c:LineChart Series="{Binding BalanceHistory}" Height="170" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="headline" Text="Payoff options" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Pay per month" VerticalAlignment="Center" />
+                <TextBox Classes="num" Text="{Binding PayoffPayment}" Width="120" />
+                <Button Content="Compare" Command="{Binding ComputePayoffCommand}" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding PayoffOptions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PayoffOptionVm">
+                    <Border BorderBrush="{DynamicResource Bp.Divider}" BorderThickness="0,1,0,0" Padding="0,7">
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+                          <TextBlock Classes="caption negative" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static c:Fmt.StringNotEmpty}}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Months}" Margin="12,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="num" VerticalAlignment="Center">
+                          <Run Text="{Binding Interest, Converter={x:Static c:Fmt.MoneyConverter}}" /><Run Text=" interest" Foreground="{DynamicResource Bp.Text.Secondary}" />
+                        </TextBlock>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="Interest is estimated as balance × APR ÷ 12 each month, with no new purchases. Issuers calculate daily, so real figures differ slightly." />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="headline" Text="Recent payments" />
+              <TextBlock Classes="caption" Text="No payments recorded. Card payments are transfers from a checking account." IsVisible="{Binding Payments.Count, Converter={x:Static c:Fmt.CountZero}}" />
+              <ItemsControl ItemsSource="{Binding Payments}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PaymentVm">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                      <TextBlock Text="{Binding Date}" Classes="secondary" />
+                      <TextBlock Grid.Column="1" Classes="num" Text="{Binding Amount, Converter={x:Static c:Fmt.MoneyConverter}}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

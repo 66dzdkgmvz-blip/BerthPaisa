@@ -1,0 +1,35 @@
+<!-- BerthPaisa — Created by Berth and VP. © VP 2026. All Rights Reserved. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BerthPaisa.App.ViewModels.Debt"
+             x:Class="BerthPaisa.App.Views.Debt.LoanTermsDialogView"
+             x:DataType="vm:LoanTermsDialog">
+  <StackPanel Spacing="12">
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Lender" /><TextBox Text="{Binding Lender}" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Original amount" /><TextBox Classes="num" Text="{Binding Principal}" /></StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="APR %" /><TextBox Classes="num" Text="{Binding Apr}" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Term (months)" /><TextBox Classes="num" Text="{Binding Term}" /></StackPanel>
+      <StackPanel Grid.Column="4"><TextBlock Classes="label" Text="Monthly payment" />
+        <Grid ColumnDefinitions="*,Auto"><TextBox Classes="num" Text="{Binding Payment}" /><Button Grid.Column="1" Classes="link" Content="Calc" Margin="6,0,0,0" Command="{Binding ComputePaymentCommand}" ToolTip.Tip="Calculate from amount, APR and term" /></Grid>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Loan started" /><CalendarDatePicker SelectedDate="{Binding Origination}" HorizontalAlignment="Stretch" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="First payment" /><CalendarDatePicker SelectedDate="{Binding FirstPayment}" HorizontalAlignment="Stretch" /></StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel><TextBlock Classes="label" Text="Escrow per month (taxes, insurance)" /><TextBox Classes="num" Text="{Binding Escrow}" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Fees paid" /><TextBox Classes="num" Text="{Binding Fees}" /></StackPanel>
+    </Grid>
+    <StackPanel><TextBlock Classes="label" Text="Notes" /><TextBox Text="{Binding Notes}" AcceptsReturn="True" MinHeight="44" TextWrapping="Wrap" /></StackPanel>
+    <TextBlock Classes="caption" TextWrapping="Wrap" Text="The amount currently owed comes from the loan account's balance in Accounts; these terms are used for schedules and estimates." />
+    <TextBlock Classes="error" Text="{Binding Error}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>
